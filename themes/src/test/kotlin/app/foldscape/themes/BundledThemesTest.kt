@@ -70,7 +70,7 @@ class BundledThemesTest {
         for (spec in themes.flatMap { it.actors }.mapNotNull { it.film }) {
             val film = Film.read(File(FOLDER, spec.file).inputStream())
             assertTrue(spec.file, spec.poster < film.holds.sum() / film.rate.toFloat())
-            assertTrue(spec.file, spec.tints.all { it.color in film.colors.indices })
+            assertTrue(spec.file, spec.tints.all { it.color == null || it.color in film.colors.indices })
             assertTrue(spec.file, film.drawings.all { drawing -> drawing.isNotEmpty() && drawing.all { it.color in film.colors.indices } })
         }
         val duet = Film.read(File(FOLDER, "duet.flip").inputStream())

@@ -18,6 +18,7 @@ import app.foldscape.themes.art.Botany
 import app.foldscape.themes.art.BuildingArt
 import app.foldscape.themes.art.FestivalArt
 import app.foldscape.themes.art.Geology
+import app.foldscape.themes.art.GulfArt
 import app.foldscape.themes.art.JapanArt
 import app.foldscape.themes.art.LifeArt
 import app.foldscape.themes.art.MughalArt
@@ -49,6 +50,12 @@ class ThemeCatalog(
         materialSeed: Int,
     ): Palette = Palettes.resolve(theme.palette, choice, season, materialSeed)
 
+    /** [palette] with everything in shades of [color], as if the whole scene were cut from one stack of paper. */
+    fun toned(
+        palette: Palette,
+        color: Int,
+    ): Palette = Palettes.toned(palette, color)
+
     private val films = HashMap<String, Film>()
 
     /** A traced animation. Drawings never change, so one copy serves the wallpaper, the preview and the pictures. */
@@ -63,7 +70,7 @@ class ThemeCatalog(
         val art: ArtLibrary by lazy {
             ArtLibrary(
                 SkyArt.all + WeatherArt.all + Botany.all + Geology.all + BuildingArt.all + TravellerArt.all + LifeArt.all +
-                    AlpineArt.all + JapanArt.all + AegeanArt.all + MughalArt.all + FestivalArt.all,
+                    AlpineArt.all + JapanArt.all + AegeanArt.all + MughalArt.all + GulfArt.all + FestivalArt.all,
             )
         }
 

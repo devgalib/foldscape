@@ -69,7 +69,7 @@ internal fun LazyListScope.tintSection(
                         for (tint in film.tints) {
                             TintRow(
                                 name = tint.name,
-                                original = originals[tint.color],
+                                original = tint.color?.let { originals[it] } ?: 0xCDBB9C,
                                 chosen = settings.colors[WallpaperSettings.controlKey(theme.id, actor.id, tint.id)],
                                 onChoose = { model.setColor(theme, actor, tint, it) },
                             )

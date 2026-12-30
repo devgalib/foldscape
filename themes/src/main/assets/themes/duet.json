@@ -2,11 +2,99 @@
   "schema": 1,
   "id": "duet",
   "name": "The Invitation",
-  "tagline": "He bows, she answers, and they dance",
-  "palette": "valley",
+  "tagline": "A dance on a terrace above the old town",
+  "palette": "gulf",
   "collection": "stories",
-  "studio": true,
-  "layers": [{"id": "stage", "depth": 0, "clockBehind": true, "items": []}],
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.03,
+      "period": 1.9,
+      "wind": 0.004,
+      "haze": 0.12,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.14, "y": 0.66, "scale": 0.8},
+        {"type": "prop", "art": "cloud_a", "x": 0.52, "y": 0.74, "scale": 0.7},
+        {"type": "prop", "art": "cloud_b", "x": 0.86, "y": 0.62, "scale": 0.8},
+        {"type": "prop", "art": "cloud_c", "x": 1.2, "y": 0.72, "scale": 0.7},
+        {"type": "prop", "art": "cloud_a", "x": 1.58, "y": 0.65, "scale": 0.8}
+      ]
+    },
+    {
+      "id": "desert",
+      "depth": 0.05,
+      "period": 1.8,
+      "haze": 0.5,
+      "items": [
+        {"type": "ridge", "shape": "hills", "base": 0.425, "height": 0.014, "ink": "HILL_1", "fill": "MIST", "waves": 2, "seed": 5},
+        {"type": "ridge", "shape": "hills", "base": 0.402, "height": 0.01, "ink": "HILL_2", "fill": "MIST", "waves": 3, "seed": 11}
+      ]
+    },
+    {
+      "id": "old_town",
+      "depth": 0.08,
+      "period": 1.7,
+      "haze": 0.3,
+      "items": [
+        {"type": "scatter", "art": ["palm_a", "palm_b"], "count": 26, "seed": 9, "to": 1.7, "y": 0.366, "minScale": 0.42, "maxScale": 0.6},
+        {"type": "prop", "art": "gulf_minaret", "x": 0.318, "y": 0.365, "scale": 0.92},
+        {"type": "prop", "art": "gulf_minaret", "x": 1.16, "y": 0.365, "scale": 0.86},
+        {"type": "scatter", "art": ["gulf_house_a", "gulf_house_b", "gulf_house_c"], "count": 17, "seed": 6, "to": 1.7, "y": 0.366, "spread": 0.012, "minScale": 0.6, "maxScale": 0.78},
+        {"type": "prop", "art": "gulf_dome", "x": 0.27, "y": 0.356, "scale": 0.86},
+        {"type": "prop", "art": "gulf_dome", "x": 1.11, "y": 0.356, "scale": 0.8},
+        {"type": "prop", "art": "gulf_tower", "x": 0.095, "y": 0.362, "scale": 0.86},
+        {"type": "prop", "art": "gulf_tower", "x": 0.47, "y": 0.36, "scale": 0.8, "flip": true},
+        {"type": "prop", "art": "gulf_tower", "x": 0.83, "y": 0.362, "scale": 0.9},
+        {"type": "prop", "art": "gulf_tower", "x": 1.42, "y": 0.36, "scale": 0.84},
+        {"type": "ridge", "shape": "hills", "base": 0.35, "height": 0.003, "ink": "HILL_3", "fill": "MIST", "waves": 4, "seed": 7}
+      ]
+    },
+    {
+      "id": "gardens",
+      "depth": 0.13,
+      "period": 1.6,
+      "haze": 0.12,
+      "items": [
+        {"type": "prop", "art": "gulf_house_b", "x": 0.055, "y": 0.268, "scale": 1.05},
+        {"type": "prop", "art": "gulf_tower", "x": 0.105, "y": 0.265, "scale": 1.12},
+        {"type": "prop", "art": "gulf_house_c", "x": 0.42, "y": 0.262, "scale": 0.98},
+        {"type": "prop", "art": "gulf_house_a", "x": 0.7, "y": 0.268, "scale": 1.05},
+        {"type": "prop", "art": "gulf_tower", "x": 0.77, "y": 0.265, "scale": 1.1},
+        {"type": "prop", "art": "gulf_house_c", "x": 1.02, "y": 0.264, "scale": 1.0},
+        {"type": "prop", "art": "gulf_house_b", "x": 1.3, "y": 0.266, "scale": 1.05},
+        {"type": "scatter", "art": ["palm_a", "palm_b"], "count": 19, "seed": 5, "to": 1.6, "y": 0.262, "minScale": 0.76, "maxScale": 1.12},
+        {"type": "scatter", "art": ["shrub_a", "oak"], "count": 34, "seed": 3, "to": 1.6, "y": 0.246, "minScale": 0.5, "maxScale": 0.8},
+        {"type": "ridge", "shape": "hills", "base": 0.25, "height": 0.004, "ink": "PINE", "fill": "HILL_3", "waves": 4, "seed": 4}
+      ]
+    },
+    {
+      "id": "terrace",
+      "depth": 0,
+      "period": 0.42,
+      "centered": true,
+      "items": [
+        {"type": "ridge", "shape": "flat", "base": 0.12, "height": 0, "ink": "WALL", "fill": "RANGE_SHADE"},
+        {"type": "prop", "art": "gulf_parapet", "x": 0, "y": 0.15},
+        {"type": "prop", "art": "gulf_pot", "x": -0.158, "y": 0.247, "scale": 0.95},
+        {"type": "prop", "art": "gulf_lantern", "x": 0.152, "y": 0.248, "scale": 0.8},
+        {"type": "prop", "art": "gulf_lantern", "x": -0.1, "y": 0.248, "scale": 0.62}
+      ]
+    },
+    {
+      "id": "arcade",
+      "depth": 0,
+      "period": 0.42,
+      "centered": true,
+      "items": [
+        {"type": "prop", "art": "gulf_column", "x": 0.21, "y": 0.72},
+        {"type": "prop", "art": "gulf_arch", "x": 0, "y": 0.716},
+        {"type": "prop", "art": "gulf_vine_a", "x": 0.182, "y": 0.79},
+        {"type": "prop", "art": "gulf_vine_b", "x": -0.19, "y": 0.775, "flip": true}
+      ]
+    },
+    {"id": "stage", "depth": 0, "clockBehind": true, "items": []}
+  ],
   "actors": [
     {
       "id": "couple",
@@ -22,14 +110,13 @@
         "tints": [
           {"id": "cloth", "name": "Black clothes", "color": 2},
           {"id": "white", "name": "White clothes", "color": 3},
-          {"id": "backdrop", "name": "Background", "color": 0}
+          {"id": "backdrop", "name": "Background"}
         ]
       },
       "controls": [
         {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
         {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0.4, "max": 2},
-        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.5, "max": 1.2},
-        {"id": "loop", "kind": "toggle", "label": "Dance without stopping", "default": 0}
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.5, "max": 1.2}
       ]
     }
   ]

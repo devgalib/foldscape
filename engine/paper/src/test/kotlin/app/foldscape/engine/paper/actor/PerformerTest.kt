@@ -7,6 +7,7 @@ import app.foldscape.engine.paper.render.QuadBuffer
 import app.foldscape.engine.theme.ControlTable
 import app.foldscape.engine.theme.ThemeParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,11 +15,12 @@ class PerformerTest {
     private val theme =
         ThemeParser.parse(
             """
-            {"schema": 1, "id": "play", "name": "Play", "tagline": "", "palette": "valley", "studio": true,
+            {"schema": 1, "id": "play", "name": "Play", "tagline": "", "palette": "valley",
              "layers": [{"id": "stage", "depth": 0, "items": []}],
              "actors": [{"id": "pair", "name": "Pair", "behavior": "film", "layer": "stage", "art": [], "y": 0,
-               "film": {"file": "x.flip", "poster": 0.7, "until": 9},
-               "controls": [{"id": "loop", "kind": "toggle", "label": "Loop", "default": 0}]}]}
+               "film": {"file": "x.flip", "poster": 0.7, "until": 9, "tints": [{"id": "coat", "name": "Coat", "color": 1}, {"id": "all", "name": "Scene"}]},
+               "controls": [{"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+                            {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 2}]}]}
             """.trimIndent(),
         )
     private val controls = ControlTable(theme)
@@ -41,40 +43,29 @@ class PerformerTest {
     }
 
     @Test
-    fun `it rests on the poster until it is asked to play`() {
-        assertEquals(listOf(1), play(2f))
-        assertTrue(pair.wait().isInfinite())
-    }
-
-    @Test
-    fun `it plays once and comes back to the poster`() {
-        pair.perform()
-        assertEquals(listOf(1, 2, 3, 2, 1, 0, 1), play(6f))
-        assertTrue(pair.wait().isInfinite())
-    }
-
-    @Test
-    fun `a long sleep before the start skips nothing, and asking twice does not start over`() {
-        play(0.1f)
-        pair.perform()
-        frame.dt = 1f
-        pair.draw(quads, frame)
+    fun `it starts on the poster and never stops`() {
         assertEquals(1, pair.drawing)
+        val seen = play(60f)
+        assertEquals(listOf(1, 2, 3, 2, 1, 0, 1, 2), seen.take(8))
+        assertTrue("still dancing after a minute", seen.size > 100 && pair.wait() < 1f)
+    }
+
+    @Test
+    fun `it asks for nothing while it is switched off or frozen`() {
         play(1f)
-        pair.perform()
-        play(2.4f)
-        assertTrue("one performance is over", pair.wait().isInfinite())
+        controls.apply(mapOf(WallpaperSettings.controlKey("play", "pair", "speed") to 0f))
+        assertTrue(pair.wait().isInfinite())
+        controls.apply(mapOf(WallpaperSettings.controlKey("play", "pair", "visible") to 0f))
+        pair.shown = false
+        pair.draw(quads, frame)
+        assertTrue(pair.wait().isInfinite())
     }
 
     @Test
-    fun `it can go on for ever, and finishes the round when that is switched off`() {
-        val key = WallpaperSettings.controlKey("play", "pair", "loop")
-        controls.apply(mapOf(key to 1f))
-        play(20.2f)
-        assertTrue(pair.wait() < 1f)
-        controls.apply(emptyMap())
-        play(4f)
-        assertEquals(1, pair.drawing)
-        assertTrue(pair.wait().isInfinite())
+    fun `a tint without a colour stands for the scene`() {
+        val chosen = mapOf("coat" to 7, "all" to 9)
+        assertEquals(listOf(0, 7), pair.colors { chosen[it] }.toList())
+        assertEquals(9, pair.scenery { chosen[it] })
+        assertNull(pair.scenery { null })
     }
 }

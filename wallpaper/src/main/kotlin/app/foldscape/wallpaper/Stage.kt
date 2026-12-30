@@ -16,7 +16,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /**
  * One running scene on one surface.
@@ -91,15 +90,19 @@ class Stage(
         loop.setVisible(value)
     }
 
-    fun setScroll(offset: Float) {
-        if (renderer.scroll == offset) return
+    /** @param mainPage how much of the launcher's main page is in view, 0..1 */
+    fun setScroll(
+        offset: Float,
+        mainPage: Float = 1f,
+    ) {
+        if (renderer.scroll == offset && renderer.mainPage == mainPage) return
         renderer.scroll = offset
+        renderer.mainPage = mainPage
         loop.requestFrame()
     }
 
     /** The screen just came on. */
     fun onWake() {
-        renderer.perform()
         if (renderer.settings.motion.unfoldOnWake) renderer.unfold()
         loop.requestFrame()
     }
@@ -112,7 +115,6 @@ class Stage(
         // The display belongs to the render thread.
         loop.post { renderer.launch(x, y) }
         renderer.notice()
-        renderer.perform()
         if (renderer.settings.motion.tapToTurnTime) renderer.turnTime()
         loop.requestFrame()
     }
@@ -127,13 +129,7 @@ class Stage(
     private fun updateTilt() {
         val settings = renderer.settings
         val wanted = settings.motion.tilt > 0f && settings.motion.speed > 0f && settings.power != PowerProfile.SAVER
-        // A studio has no layers to shift.
-        val layered =
-            !graph.themes
-                .today(settings, LocalDate.now())
-                .let { graph.themes.theme(it.themeId) }
-                .studio
-        if (visible && wanted && layered && !conditions.batterySaver && !renderer.isResting) tilt.start() else tilt.stop()
+        if (visible && wanted && !conditions.batterySaver && !renderer.isResting) tilt.start() else tilt.stop()
     }
 
     private fun refreshWeather() {

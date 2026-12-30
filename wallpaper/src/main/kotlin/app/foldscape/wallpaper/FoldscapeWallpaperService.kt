@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
+import android.view.View
 
 /** Hosts a [Stage] behind the launcher and, where the system allows it, the lock screen. */
 class FoldscapeWallpaperService : WallpaperService() {
@@ -14,6 +15,7 @@ class FoldscapeWallpaperService : WallpaperService() {
         private val graph = (applicationContext as StageGraph.Provider).stageGraph
         private val stage = Stage(this@FoldscapeWallpaperService, graph, SystemConditions(this@FoldscapeWallpaperService))
         private val power = getSystemService(PowerManager::class.java)
+        private val pages = HomePages()
         private var screenWasOff = true
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
@@ -49,7 +51,10 @@ class FoldscapeWallpaperService : WallpaperService() {
             yOffsetStep: Float,
             xPixelOffset: Int,
             yPixelOffset: Int,
-        ) = stage.setScroll(xOffset)
+        ) {
+            val rightToLeft = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            stage.setScroll(xOffset, pages.mainPageShare(xOffset, xOffsetStep, rightToLeft))
+        }
 
         override fun onCommand(
             action: String?,

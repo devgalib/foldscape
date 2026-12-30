@@ -82,6 +82,8 @@ data class ClockSettings(
     val style: ClockStyle = ClockStyle.ROUNDED,
     val showDate: Boolean = true,
     val hideOnLockScreen: Boolean = true,
+    /** Fades out while the launcher shows any page but its first. */
+    val mainPageOnly: Boolean = true,
     /** Vertical position as a fraction of the screen, measured from the bottom. */
     val position: Float = 0.7f,
     val scale: Float = 1f,

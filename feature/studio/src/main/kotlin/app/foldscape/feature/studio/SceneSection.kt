@@ -43,10 +43,7 @@ internal fun LazyListScope.sceneSection(
         val shelf = model.themes.filter { it.collection == collection }
         if (shelf.isNotEmpty()) item("shelf/$collection") { Shelf(model, settings, collection, shelf) }
     }
-    if (theme.studio) {
-        tintSection(model, settings, theme)
-        return
-    }
+    tintSection(model, settings, theme)
     item("palette") {
         PictureRow(
             title = stringResource(R.string.palette_title),

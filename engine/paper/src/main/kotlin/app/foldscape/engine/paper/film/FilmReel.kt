@@ -20,6 +20,7 @@ internal class FilmReel(
     private val place = program.uniform("uPlace")
     private val pixel = program.uniform("uPixel")
     private val colors = program.uniform("uColors")
+    private val light = program.uniform("uLight")
     private val table = FloatArray(MAX_COLORS * 3)
     private val vertices = GlBuffer.vertices()
     private val indices = GlBuffer.indices()
@@ -31,12 +32,6 @@ internal class FilmReel(
         paint(film.colors)
         upload()
     }
-
-    /** Red, green and blue of the backdrop, then of every other colour. */
-    val colorTable: FloatArray get() = table
-
-    /** Dark writing reads better than light on this backdrop. */
-    val isBright: Boolean get() = table[0] * 0.3f + table[1] * 0.59f + table[2] * 0.11f > 0.6f
 
     /** Changes colours at once, without touching the drawings. */
     fun paint(chosen: IntArray) =
@@ -95,18 +90,21 @@ internal class FilmReel(
      * Draws one picture with the figures standing on the lower edge of the screen. The caller switches [ATTRIBUTES] on.
      *
      * @param size 1 fits the figures to the width of a phone, or shows a wide screen as filmed
+     * @param night 0 in daylight. Moonlight takes the glare off white cloth, and leaves the rest nearly alone
      */
     fun draw(
         drawing: Int,
         width: Int,
         height: Int,
         size: Float,
+        night: Float,
     ) {
         val scale = minOf(FILL * width / (film.right - film.left), height / film.height.toFloat()) * size
         val centre = (film.left + film.right) / 2f
         program.use()
         GLES20.glUniform3fv(colors, MAX_COLORS, table, 0)
         GLES20.glUniform1f(pixel, 1f / scale)
+        GLES20.glUniform3f(light, 1f - 0.17f * night, 1f - 0.16f * night, 1f - 0.12f * night)
         GLES20.glUniform4f(place, 2f * scale / width, -2f * scale / height, -2f * scale * centre / width, -1f + 2f * scale * film.height / height)
         vertices.bind()
         indices.bind()
@@ -142,13 +140,14 @@ internal class FilmReel(
             uniform highp vec4 uPlace;
             uniform highp float uPixel;
             uniform vec3 uColors[8];
+            uniform vec3 uLight;
             varying mediump vec4 vColor;
 
             void main() {
                 float outside = aPaint.y;
                 highp vec2 p = aPosition / 16.0 + aNormal / 60.0 * uPixel * (outside - 0.5);
                 gl_Position = vec4(p * uPlace.xy + uPlace.zw, 0.0, 1.0);
-                vColor = vec4(uColors[int(aPaint.x + 0.5)], 1.0) * (1.0 - outside);
+                vColor = vec4(uColors[int(aPaint.x + 0.5)] * uLight, 1.0) * (1.0 - outside);
             }
             """
 

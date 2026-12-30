@@ -25,8 +25,6 @@ data class ThemeManifest(
     val collection: ThemeCollection = ThemeCollection.LANDSCAPES,
     /** The real place a theme portrays, so that its own sun and weather can be shown. */
     val place: PlaceSpec? = null,
-    /** A plain backdrop in the background colour of its film: no sun, stars, weather or season. */
-    val studio: Boolean = false,
     /** Back to front. */
     val layers: List<LayerSpec>,
     val actors: List<ActorSpec> = emptyList(),
@@ -70,8 +68,8 @@ data class FilmSpec(
 data class TintSpec(
     val id: String,
     val name: String,
-    /** Position in the colour table of the film. */
-    val color: Int,
+    /** Position in the colour table of the film. Absent for the scene around the figures. */
+    val color: Int? = null,
 )
 
 @Serializable
@@ -98,6 +96,8 @@ data class LayerSpec(
     val clockBehind: Boolean = false,
     /** Opacity follows cloud cover instead of being solid. */
     val clouds: Boolean = false,
+    /** Puts x = 0 in the middle of the screen, for scenery that frames it on every width. */
+    val centered: Boolean = false,
     val items: List<LayerItem> = emptyList(),
 )
 
@@ -298,9 +298,6 @@ enum class ControlId(
     @SerialName("size")
     SIZE("size"),
 
-    /** A film plays without a rest. Films without this control always do. */
-    @SerialName("loop")
-    LOOP("loop"),
 }
 
 @Serializable

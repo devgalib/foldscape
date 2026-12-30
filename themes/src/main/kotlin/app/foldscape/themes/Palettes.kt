@@ -66,6 +66,23 @@ internal object Palettes {
         }
     }
 
+    /** Light and dark keep their order, but gather around the lightness of [color]. */
+    fun toned(
+        palette: Palette,
+        color: Int,
+    ): Palette {
+        val target = Oklch.from(color)
+        // Near white and near black there is less room on one side.
+        val middle = target.lightness.coerceIn(0.27f, 0.90f)
+        return palette
+            .map {
+                val lightness = middle + (Oklch.from(it).lightness - TONED_MIDDLE) * TONED_RANGE
+                Oklch(lightness.coerceIn(0.1f, 0.99f), target.chroma, target.hue).toRgb()
+            }
+            // The clock has to stand out from all of it.
+            .with(Ink.CLOCK to palette[Ink.CLOCK], Ink.DARK to Oklch(0.32f, target.chroma * 0.5f, target.hue).toRgb())
+    }
+
     fun valley(season: Season): Palette =
         when (season) {
             Season.SUMMER -> {
@@ -230,6 +247,8 @@ internal object Palettes {
         }
     }
 
+    private const val TONED_MIDDLE = 0.76f
+    private const val TONED_RANGE = 0.42f
     private val KRAFT = rgb(0xA98256)
 
     /** Greyed, closely related tones. Nothing here is a pure hue, which keeps the scene calm. */

@@ -10,7 +10,8 @@ survives. With --check, each traced drawing is painted next to its frame and com
 The file (big endian): "FLIP", version, tick rate, colour count, RGB colours; frame width and
 height, and the left, top and right of the part in use; a timeline of (drawing, ticks); then per
 drawing its shapes, each a colour and a closed outline: its first point and then steps, in quarter
-pixels. Later shapes cover earlier ones, so none needs holes.
+pixels. Later shapes cover earlier ones. Where the stage shows through a gap between the figures,
+the shapes around it are cut open, so that a scene can stand behind the film.
 
 Needs numpy, OpenCV and ffmpeg.
 """
@@ -203,6 +204,42 @@ def area_of(line):
     return cv2.contourArea(line.astype(np.float32))
 
 
+def crosses(a, b, line):
+    """Whether the segment from a to b properly crosses an edge of the outline."""
+    c, d = line, np.roll(line, -1, 0)
+    side = lambda p, q, r: (q[..., 0] - p[..., 0]) * (r[..., 1] - p[..., 1]) - (q[..., 1] - p[..., 1]) * (r[..., 0] - p[..., 0])
+    apart = side(a, b, c) * side(a, b, d) < -1e-9
+    return bool((apart & (side(c, d, a) * side(c, d, b) < -1e-9)).any())
+
+
+def punch(line, gap):
+    """Cuts a gap into an outline by way of a slit of no width, so that it stays one closed line."""
+    turn = lambda ring: np.sum(ring[:, 0] * np.roll(ring[:, 1], -1) - np.roll(ring[:, 0], -1) * ring[:, 1])
+    if turn(line) * turn(gap) > 0:
+        gap = gap[::-1]
+    distance = np.hypot(*(line[:, None] - gap[None]).transpose(2, 0, 1))
+    for flat in np.argsort(distance, None):
+        i, k = np.unravel_index(flat, distance.shape)
+        if not crosses(line[i], gap[k], line) and not crosses(line[i], gap[k], gap):
+            return np.concatenate([line[: i + 1], gap[k:], gap[: k + 1], line[i:]])
+    raise ValueError("no room for a slit")
+
+
+def open_gaps(shapes):
+    """Replaces patches in the colour of the stage by real openings in everything below them."""
+    result = []
+    for color, line in shapes:
+        if color != BACKGROUND:
+            result.append((color, line))
+            continue
+        for index, (below, around) in enumerate(result):
+            ring = around.astype(np.float32).reshape(-1, 1, 2)
+            inside = [cv2.pointPolygonTest(ring, (float(x), float(y)), False) > 0 for x, y in line]
+            if all(inside):
+                result[index] = (below, punch(around, line))
+    return result
+
+
 def short_edges(line):
     """Splits long edges, so that every step fits in a signed byte."""
     points = []
@@ -268,7 +305,7 @@ def main():
         for index, (_, hold) in enumerate(held):
             out.write(struct.pack(">HB", index, hold))
         out.write(struct.pack(">H", len(book)))
-        for shapes in book:
+        for shapes in map(open_gaps, book):
             out.write(struct.pack(">H", len(shapes)))
             for color, line in shapes:
                 line = short_edges(line)

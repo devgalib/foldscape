@@ -17,6 +17,9 @@ class SceneFrame {
 
     /** Pop-up progress: 0 is folded flat below the screen, 1 is fully open. */
     var unfold = 1f
+
+    /** Opacity of the paper clock. Unknown before the first frame. */
+    var clock = Float.NaN
     var grain = 0.6f
     var shadow = 0.8f
 }

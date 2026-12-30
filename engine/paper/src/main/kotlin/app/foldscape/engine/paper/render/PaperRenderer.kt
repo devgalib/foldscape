@@ -93,6 +93,9 @@ class PaperRenderer {
 
     var litter = Litter.NONE
 
+    /** Dark writing instead of light, for a scene in very pale colours. */
+    var darkClock = false
+
     /** How strong a firework display is, or 0 for none. It starts after dark. */
     var display = 0f
 
@@ -185,18 +188,18 @@ class PaperRenderer {
         scene.performer?.shown = false
         collectActors(scene, frame)
 
-        if (scene.studio) clearStage() else drawSky(scene, frame)
+        drawSky(scene, frame)
         GLES20.glEnable(GLES20.GL_BLEND)
         requireNotNull(atlasTexture).bind(0)
-        if (!scene.studio && air.night > 0.15f && air.clouds < 0.95f) drawStars(scene, air.night * (1f - 0.8f * air.clouds))
-        if (!scene.studio && display > 0f) drawFireworks(scene, frame)
+        if (air.night > 0.15f && air.clouds < 0.95f) drawStars(scene, air.night * (1f - 0.8f * air.clouds))
+        if (display > 0f) drawFireworks(scene, frame)
         drawPaper(scene, frame, recolored)
         val performer = scene.performer
         if (performer?.shown == true) {
             enableAttributes(FilmReel.ATTRIBUTES)
-            reel?.draw(performer.drawing, width, height, performer.scale)
+            reel?.draw(performer.drawing, width, height, performer.scale, air.night)
         }
-        if (!scene.studio) drawFall(scene, frame, front = true)
+        drawFall(scene, frame, front = true)
         GLES20.glDisable(GLES20.GL_BLEND)
     }
 
@@ -232,7 +235,7 @@ class PaperRenderer {
     ) {
         val quads = actorQuads
         quads.clear()
-        if (!scene.studio) drawOrbs(scene, frame, quads)
+        drawOrbs(scene, frame, quads)
         actorRanges[0] = quads.quads
         val context = actorFrame?.takeIf { it.air === frame.air } ?: ActorFrame(frame.air).also { actorFrame = it }
         val moved = if (lastCamera.isNaN()) 0f else (frame.camera - lastCamera).toFloat()
@@ -362,12 +365,6 @@ class PaperRenderer {
         }
     }
 
-    private fun clearStage() {
-        val color = reel?.colorTable ?: table.skyLow
-        GLES20.glClearColor(color[0], color[1], color[2], 1f)
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-    }
-
     private fun drawSky(
         scene: PaperScene,
         frame: SceneFrame,
@@ -415,10 +412,10 @@ class PaperRenderer {
         val middle = scene.layers.size / 2
         for (i in scene.layers.indices) {
             val layer = scene.layers[i]
-            if (layer.spec.clockBehind && clock != null) drawClock(frame)
+            if (layer.spec.clockBehind && clock != null && frame.clock > 0.004f) drawClock(frame)
             drawLayer(scene, layer, i, frame)
             // Part of the weather falls behind the nearer hills, which gives it depth.
-            if (i == middle && !scene.studio && drawFall(scene, frame, front = false)) {
+            if (i == middle && drawFall(scene, frame, front = false)) {
                 paper.program.use()
                 enableAttributes(5)
             }
@@ -453,6 +450,7 @@ class PaperRenderer {
         if (layer.quadCount > 0) {
             bindVertices(staticMesh)
             var x = -layerOffsets[index] - spec.period
+            if (spec.centered) x += wrap(aspect / 2f, spec.period)
             while (x + layer.minX < aspect) {
                 if (x + layer.maxX > 0f) {
                     setView(x, rise)
@@ -481,12 +479,11 @@ class PaperRenderer {
         resetLayerUniforms(frame)
         finish.haze = 0f
         finish.shadow = 0.9f
-        finish.opacity = clamp01(frame.unfold * 1.4f - 0.4f)
+        finish.opacity = clamp01(frame.unfold * 1.4f - 0.4f) * frame.clock
         val start = actorQuads.quads
         place.place(aspect / 2f, clockHeight, 1f)
-        val dark = reel?.isBright == true
-        finish.ink = if (dark) Ink.DARK else sprite.cutout.ink
-        finish.detail = if (dark) Ink.DARK else sprite.cutout.detail
+        finish.ink = if (darkClock) Ink.DARK else sprite.cutout.ink
+        finish.detail = if (darkClock) Ink.DARK else sprite.cutout.detail
         actorQuads.sprite(sprite, place, finish)
         streamed.uploadStream(actorQuads.sizeInBytes, actorQuads.toNative())
         bindVertices(streamed)

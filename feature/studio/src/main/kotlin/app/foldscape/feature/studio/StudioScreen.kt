@@ -167,7 +167,7 @@ private fun Panel(
     val theme = remember(settings.themeId) { model.graph.themes.theme(settings.themeId) }
     ChoiceRow(
         // A studio backdrop has no sky, and a film keeps its own movement and frame rate.
-        options = Section.entries.filter { !theme.studio || (it != Section.SKY && it != Section.FEEL) },
+        options = Section.entries,
         selected = section,
         onSelect = { section = it },
         label = { stringResource(it.title) },

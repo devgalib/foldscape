@@ -12,6 +12,7 @@ import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherReport
 import app.foldscape.core.model.WeatherSettings
 import app.foldscape.engine.core.Activity
+import app.foldscape.engine.core.Oklch
 import app.foldscape.engine.core.FrameBudget
 import app.foldscape.engine.core.FramePolicy
 import app.foldscape.engine.core.approach
@@ -54,15 +55,16 @@ class StageRenderer(
     @Volatile
     var scroll = 0.5f
 
+    /** How much of the launcher's main page is in view, 0..1. */
+    @Volatile
+    var mainPage = 1f
+
     /** How far the phone leans to one side, in -1..1. */
     @Volatile
     var lean = 0f
 
     @Volatile
     private var unfoldRequested = false
-
-    @Volatile
-    private var performRequested = false
 
     @Volatile
     private var turnRequested = false
@@ -123,16 +125,12 @@ class StageRenderer(
         val theme: String,
         val choice: PaletteChoice,
         val season: Season,
+        val scenery: Int?,
     )
 
     /** Plays the pop-up opening on the next frame. */
     fun unfold() {
         unfoldRequested = true
-    }
-
-    /** Plays the film of the scene once. Other scenes ignore it. */
-    fun perform() {
-        performRequested = true
     }
 
     /** The user did something, so the scene deserves its full rate. */
@@ -207,8 +205,7 @@ class StageRenderer(
         if (changed) attention = true
         animate(settings, dt, skyTime)
         renderer.draw(frame)
-        val performer = scene?.performer
-        val fps = if (performer != null) filmFps(performer.wait()) else sceneFps(settings)
+        val fps = paceOf(settings)
         napping = fps == FramePolicy.ON_DEMAND
         if (untidy && (napping || calm > SETTLE_SECONDS)) tidy()
         return fps
@@ -225,6 +222,15 @@ class StageRenderer(
     private fun tidy() {
         untidy = false
         thread(name = "foldscape-tidy", priority = Thread.MIN_PRIORITY) { Runtime.getRuntime().gc() }
+    }
+
+    /** A film is redrawn when its next drawing is due. Whatever else moves in its scene is slow enough for that. */
+    private fun paceOf(settings: WallpaperSettings): Int {
+        val fps = sceneFps(settings)
+        val performer = scene?.performer ?: return fps
+        val busy = calm < FILM_ALONE || frame.air.rain > 0.02f || frame.air.snow > 0.02f || renderer?.isSwift == true || renderer?.isLively == true
+        val wait = performer.wait() / pace.speed
+        return if (pace.isStopped || busy || wait.isInfinite()) fps else FramePolicy.fpsForWait(wait)
     }
 
     private fun sceneFps(settings: WallpaperSettings): Int {
@@ -261,7 +267,6 @@ class StageRenderer(
         sinceCheck = Float.MAX_VALUE
         review(requireNotNull(renderer) { "call drawStill first" }, settings)
         unfoldRequested = false
-        performRequested = false
         scene?.performer?.showPoster()
         renderer?.pose()
         onDrawFrame(lastFrame + 50_000_000L)
@@ -299,8 +304,8 @@ class StageRenderer(
     ) {
         val time = now()
         conditions.refresh()
-        if (catalog.theme(settings.themeId).studio) {
-            // Studio lights: nothing outside changes them.
+        if (sceneryColor(settings) != null) {
+            // Painted in one colour, the scene is a stage set. Nothing outside changes its light.
             sky.aim(settings.copy(sky = SkyMode.DAY, weather = STUDIO_AIR), null, time, turned = false)
         } else {
             // Fireworks need the dark. Whoever asks for them by hand gets it at any hour.
@@ -333,7 +338,7 @@ class StageRenderer(
     ) {
         val moonDay = if (settings.festivity == Festivity.EID) CRESCENT else (frame.air.moonPhase * MOON_STEPS).toInt()
         val theme = catalog.theme(settings.themeId)
-        val key = SceneKey(settings.themeId, height, moonDay, lanterns && !theme.studio)
+        val key = SceneKey(settings.themeId, height, moonDay, lanterns)
         if (key == sceneKey) return
         val themeChanged = sceneKey?.theme.let { it != null && it != key.theme }
         val art = ThemeCatalog.art.with(listOf(ThemeCatalog.moon((moonDay + 0.5f) / MOON_STEPS)))
@@ -350,7 +355,6 @@ class StageRenderer(
         untidy = true
         sceneKey = key
         paintFilm(renderer, settings)
-        perform()
         if (themeChanged) unfold()
     }
 
@@ -359,8 +363,20 @@ class StageRenderer(
         settings: WallpaperSettings,
     ) {
         val performer = scene?.performer ?: return
-        renderer.setFilmColors(performer.colors { settings.colors[WallpaperSettings.controlKey(settings.themeId, performer.id, it)] })
+        renderer.setFilmColors(performer.colors { chosen(settings, performer.id, it) })
     }
+
+    private fun chosen(
+        settings: WallpaperSettings,
+        actor: String,
+        tint: String,
+    ): Int? = settings.colors[WallpaperSettings.controlKey(settings.themeId, actor, tint)]
+
+    /** The one colour that the user wants the whole scene in, if any. */
+    private fun sceneryColor(settings: WallpaperSettings): Int? =
+        catalog.theme(settings.themeId).actors.firstNotNullOfOrNull { actor ->
+            actor.film?.tints?.firstOrNull { it.color == null }?.let { chosen(settings, actor.id, it.id) }
+        }
 
     private fun ensurePalette(
         renderer: PaperRenderer,
@@ -368,12 +384,17 @@ class StageRenderer(
         time: Long,
     ) {
         val season = sky.seasonUnder(SkyDirector.season(time, settings.weather.place))
-        val key = PaletteKey(settings.themeId, settings.palette, season)
+        val scenery = sceneryColor(settings)
+        val key = PaletteKey(settings.themeId, settings.palette, season, scenery)
         if (key == paletteKey) return
         paletteKey = key
-        renderer.setPalette(catalog.palette(catalog.theme(settings.themeId), settings.palette, season, materialSeed))
+        val palette = catalog.palette(catalog.theme(settings.themeId), settings.palette, season, materialSeed)
+        renderer.setPalette(if (scenery == null) palette else catalog.toned(palette, scenery))
+        renderer.darkClock = scenery != null && Oklch.from(scenery).lightness > PALE
+        // Leaves are quick. Next to a film they would be the only thing that asks for more frames.
+        val airborne = if (scene?.performer == null) settings.palette else PaletteChoice.KRAFT
         renderer.litter =
-            when (settings.palette) {
+            when (airborne) {
                 PaletteChoice.SPRING -> {
                     Litter.PETALS
                 }
@@ -422,16 +443,12 @@ class StageRenderer(
             unfoldRequested = false
             frame.unfold = 0f
         }
-        if (performRequested) {
-            performRequested = false
-            scene?.performer?.perform()
-        }
         frame.unfold = minOf(1f, frame.unfold + dt / UNFOLD_SECONDS)
         if (attention) pace.wake()
         pace.advance(dt, mayRest = settings.motion.rest && renderer?.isLively != true && renderer?.isSwift != true)
         val speed = settings.motion.speed * pace.speed
         // A film keeps the rhythm it was drawn in. Its own speed control is the only thing that changes it.
-        frame.dt = if (scene?.performer == null) dt * speed else dt
+        frame.dt = if (scene?.performer == null) dt * speed else dt * pace.speed
         frame.tick = if (speed == 0f) 0f else dt
         frame.grain = settings.paper.grain
         frame.shadow = settings.paper.shadow
@@ -443,6 +460,7 @@ class StageRenderer(
         val leanTarget = lean * settings.motion.tilt * LEAN_REACH
         leaning = approach(leaning, leanTarget, 0.11f, dt)
         frame.camera = travel + scrolled + leaning
+        frame.clock = if (frame.clock.isNaN()) clockTarget(settings) else approach(frame.clock, clockTarget(settings), 0.05f, dt)
         // A hand that turns the phone deserves smooth motion. One that merely trembles does not.
         val company = attention || abs(leanTarget - leaning) > LEAN_NOTICED
         calm = if (company) 0f else calm + dt
@@ -450,10 +468,11 @@ class StageRenderer(
         attention = false
     }
 
-    private fun filmFps(wait: Float): Int = if (wait.isInfinite()) FramePolicy.ON_DEMAND else FramePolicy.fpsForWait(wait)
+    /** The clock belongs to the main page. On all others it would lie under the icons. */
+    private fun clockTarget(settings: WallpaperSettings): Float = if (settings.clock.mainPageOnly && !conditions.locked) mainPage else 1f
 
     private fun activityOf(settings: WallpaperSettings): Activity {
-        val scrolling = abs(scrolled - scroll * settings.motion.parallax * SCROLL_REACH) > 0.0006f
+        val scrolling = abs(scrolled - scroll * settings.motion.parallax * SCROLL_REACH) > 0.0006f || abs(frame.clock - clockTarget(settings)) > 0.004f
         return when {
             frame.unfold < 1f || scrolling || sky.isSweeping -> {
                 calm = 0f
@@ -492,6 +511,10 @@ class StageRenderer(
     private companion object {
         val STUDIO_AIR = WeatherSettings(clouds = 0.5f)
         const val TEAL = 0xFF2F7F86.toInt()
+        const val PALE = 0.8f
+
+        /** Seconds after the last touch from when a film alone sets the pace. */
+        const val FILM_ALONE = 1.2f
         const val NAP_SECONDS = 61f
         const val MAX_STEP = 0.1f
         const val MAX_HOLD = 1f

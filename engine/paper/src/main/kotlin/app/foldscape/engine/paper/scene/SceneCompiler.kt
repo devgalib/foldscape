@@ -93,7 +93,6 @@ class SceneCompiler(
             ceiling = rig(SystemArt.CEILING),
             festoon = if (SystemArt.CORD in atlas) Festoon(::rig) else null,
             performer = performer,
-            studio = theme.studio,
         )
 
     private fun compileLayer(layer: LayerSpec): PaperLayer {

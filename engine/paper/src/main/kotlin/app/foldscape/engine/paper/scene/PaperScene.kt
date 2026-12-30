@@ -47,6 +47,4 @@ class PaperScene internal constructor(
     val festoon: Festoon?,
     /** The film this scene plays, if it has one. */
     val performer: Performer?,
-    /** See [app.foldscape.engine.theme.ThemeManifest.studio]. */
-    val studio: Boolean,
 )

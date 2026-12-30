@@ -2,6 +2,7 @@ package app.foldscape.themes
 
 import app.foldscape.engine.paper.Ink
 import app.foldscape.engine.paper.Palette
+import app.foldscape.engine.paper.SkyColors
 import app.foldscape.themes.Palettes.rgb
 
 /**
@@ -21,6 +22,7 @@ internal object PlacePalettes {
             "fuji" -> fuji(season)
             "santorini" -> santorini(season)
             "taj" -> taj(season)
+            "gulf" -> gulf(season)
             else -> null
         }
 
@@ -75,6 +77,38 @@ internal object PlacePalettes {
                 base
             }
         }
+    }
+
+    /** Coral stone, gypsum and dust: a town in the colour of the ground it stands on, under a sky bleached by heat. */
+    private fun gulf(season: Season): Palette {
+        val base =
+            Palettes
+                .valley(if (season == Season.WINTER || season == Season.AUTUMN) Season.SUMMER else season)
+                .with(
+                    Ink.WALL to rgb(0xCDBB9C),
+                    Ink.RANGE_SHADE to rgb(0x7D6A58),
+                    Ink.RANGE to rgb(0xB59F86),
+                    Ink.RANGE_FAR to rgb(0xCDBFAE),
+                    Ink.HILL_1 to rgb(0xD6BF9C),
+                    Ink.HILL_2 to rgb(0xC8AC86),
+                    Ink.HILL_3 to rgb(0x8B8A66),
+                    Ink.HILL_4 to rgb(0x6A6F52),
+                    Ink.LEAF_1 to rgb(0x67784F),
+                    Ink.LEAF_2 to rgb(0x8A8F5F),
+                    Ink.LEAF_3 to rgb(0xA8566A),
+                    Ink.PINE to rgb(0x4A6148),
+                    Ink.TRUNK to rgb(0x6B5644),
+                    Ink.WOOD to rgb(0x7A5D45),
+                    Ink.ROOF to rgb(0x9C6347),
+                    Ink.ACCENT_2 to rgb(0xB9975C),
+                )
+        return Palette(
+            inks = IntArray(Ink.COUNT) { base[Ink.entries[it]] },
+            day = SkyColors(rgb(0x7FA3B4), rgb(0xB5C8C8), rgb(0xEBE0CB), rgb(0xE6E4D6)),
+            dawn = base.dawn,
+            dusk = SkyColors(rgb(0x43466F), rgb(0xA96C6C), rgb(0xEDB98C), rgb(0xF3C99C)),
+            night = base.night,
+        )
     }
 
     /** Vermilion and plaster, grey tile, and cherry trees that are pink, green, crimson or bare. */

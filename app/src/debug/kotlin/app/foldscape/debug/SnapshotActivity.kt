@@ -47,7 +47,7 @@ class SnapshotActivity : Activity() {
         for (field in fields.drop(1)) {
             val (key, value) = field.split('=', limit = 2)
             when (key) {
-                "theme", "palette", "sky", "festivity" -> request.putExtra(key, value)
+                "theme", "palette", "sky", "festivity", "backdrop" -> request.putExtra(key, value)
                 "width", "height" -> request.putExtra(key, value.toInt())
                 "storm", "clock" -> request.putExtra(key, value.toBoolean())
                 else -> request.putExtra(key, value.toFloat())
@@ -87,5 +87,6 @@ class SnapshotActivity : Activity() {
                     storm = intent.getBooleanExtra("storm", false),
                 ),
             clock = ClockSettings(enabled = intent.getBooleanExtra("clock", false), hideOnLockScreen = false),
+            colors = intent.getStringExtra("backdrop")?.let { mapOf("duet/couple/backdrop" to it.toInt(16)) }.orEmpty(),
         )
 }
