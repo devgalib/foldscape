@@ -1,6 +1,7 @@
 package app.foldscape.wallpaper
 
 import android.content.Context
+import android.opengl.GLES20
 import android.os.Build
 import app.foldscape.core.astro.SpecialDay
 import app.foldscape.core.astro.SpecialDays
@@ -13,13 +14,18 @@ import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherReport
 import app.foldscape.core.model.WeatherSettings
 import app.foldscape.engine.core.Activity
+import app.foldscape.engine.core.Ahead
 import app.foldscape.engine.core.FrameBudget
 import app.foldscape.engine.core.FramePolicy
 import app.foldscape.engine.core.Oklch
 import app.foldscape.engine.core.approach
+import app.foldscape.engine.core.smoothstep
 import app.foldscape.engine.gl.FrameRenderer
 import app.foldscape.engine.gl.GlTexture
+import app.foldscape.engine.gl.OffscreenTarget
+import app.foldscape.engine.gl.StillPass
 import app.foldscape.engine.paper.art.PaperAtlas
+import app.foldscape.engine.paper.film.FilmMesh
 import app.foldscape.engine.paper.render.Litter
 import app.foldscape.engine.paper.render.PaperRenderer
 import app.foldscape.engine.paper.render.SceneFrame
@@ -45,6 +51,10 @@ class StageRenderer(
     private val catalog: ThemeCatalog,
     private val conditions: DeviceConditions,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Bridges the time until a new context has its artwork. */
+    private val lastPicture: LastPicture? = null,
+    /** How many threads may prepare a scene. More than one only where somebody waits for it. */
+    private val workers: Int = 1,
 ) : FrameRenderer {
     @Volatile
     var settings = WallpaperSettings()
@@ -119,6 +129,11 @@ class StageRenderer(
     private var untidy = false
     private var leaning = 0f
 
+    /** The picture that lies over the first live frames, how bright it is, and how much of it is left. */
+    private var cover: StillPass? = null
+    private var coverLight = 1f
+    private var coverLeft = 0f
+
     private data class SceneKey(
         val theme: String,
         val height: Int,
@@ -162,6 +177,69 @@ class StageRenderer(
         attention = true
     }
 
+    override fun onFirstLight(
+        width: Int,
+        height: Int,
+    ): Boolean {
+        val settings = resolve(this.settings)
+        val stamp = stampOf(settings, width, height)
+        val found = lastPicture?.find(stamp) ?: return false
+        // Yesterday evening must not flash up in the morning, nor noon at night.
+        coverLight = if (settings.sky != SkyMode.LIVE || found.stamp.hasLightOf(stamp)) 1f else WRONG_LIGHT
+        coverLeft = 1f
+        GLES20.glViewport(0, 0, width, height)
+        cover = StillPass(found.picture).also { it.draw(1f, coverLight) }
+        found.picture.recycle()
+        return true
+    }
+
+    /** Takes a picture without the clock, unless the last one is still good. */
+    override fun onHidden() {
+        val renderer = renderer ?: return
+        val last = lastPicture ?: return
+        if (scene == null || cover != null || turned || frame.unfold < 1f) return
+        val stamp = stampOf(applied ?: return, width, height)
+        if (!last.isOutdated(stamp)) return
+        val pictureWidth = minOf(width, PICTURE_WIDTH)
+        val pictureHeight = height * pictureWidth / width
+        val clock = frame.clock
+        frame.clock = 0f
+        frame.dt = 0f
+        frame.tick = 0f
+        renderer.resize(pictureWidth, pictureHeight)
+        val picture = OffscreenTarget.capture(pictureWidth, pictureHeight) { renderer.draw(frame) }
+        renderer.resize(width, height)
+        frame.clock = clock
+        if (picture != null) last.keep(stamp, picture)
+    }
+
+    private fun stampOf(
+        settings: WallpaperSettings,
+        width: Int,
+        height: Int,
+    ): LastPicture.Stamp {
+        val time = local(now())
+        // Hash codes of enums differ between processes, those of text do not.
+        return LastPicture.Stamp(ThemeSnapshots.lookOf(settings).toString().hashCode(), width, height, time.hour * 60 + time.minute)
+    }
+
+    /** Lets the live scene shine through the picture more and more. */
+    private fun uncover(
+        renderer: PaperRenderer,
+        dt: Float,
+    ) {
+        val still = cover ?: return
+        renderer.cover(still, smoothstep(0f, 1f, coverLeft), coverLight)
+        // The first frames of a scene are slow. One of them alone must not end the change.
+        coverLeft -= minOf(dt, UNCOVER_STEP) / UNCOVER_SECONDS
+        if (coverLeft <= 0f) dropCover()
+    }
+
+    private fun dropCover() {
+        cover?.release()
+        cover = null
+    }
+
     override fun onContextCreated() {
         renderer = PaperRenderer()
         sceneKey = null
@@ -183,6 +261,7 @@ class StageRenderer(
     override fun onContextDestroyed() {
         renderer?.release()
         renderer = null
+        dropCover()
         scene = null
     }
 
@@ -210,6 +289,7 @@ class StageRenderer(
         if (changed) attention = true
         animate(settings, dt, skyTime)
         renderer.draw(frame)
+        uncover(renderer, dt)
         val fps = paceOf(settings)
         napping = fps == FramePolicy.ON_DEMAND
         if (untidy && (napping || calm > SETTLE_SECONDS)) tidy()
@@ -361,16 +441,22 @@ class StageRenderer(
         val key = SceneKey(settings.themeId, height, moonDay, lanterns)
         if (key == sceneKey) return
         val themeChanged = sceneKey?.theme.let { it != null && it != key.theme }
+        val film =
+            theme.actors
+                .firstNotNullOfOrNull { it.film }
+                ?.takeIf { workers > 1 }
+                ?.let { Ahead { FilmMesh(catalog.film(it.file)) } }
         val art = ThemeCatalog.art.with(listOf(ThemeCatalog.moon((moonDay + 0.5f) / MOON_STEPS)))
         val atlas =
             PaperAtlas.bake(
                 cutouts = art.closure(SystemArt.ALL + ThemeCatalog.artOf(theme) + if (key.lanterns) SystemArt.FESTOON else emptyList()),
                 requestedDensity = height / PaperAtlas.UNITS,
                 maxSize = minOf(GlTexture.maxSize(), MAX_ATLAS),
+                workers = workers,
             )
         val compiled = SceneCompiler(theme, art, atlas, catalog::film).compile()
         compiled.controls.apply(settings.controls)
-        renderer.setScene(compiled)
+        renderer.setScene(compiled, film?.get())
         scene = compiled
         untidy = true
         sceneKey = key
@@ -464,7 +550,8 @@ class StageRenderer(
     ) {
         if (unfoldRequested) {
             unfoldRequested = false
-            frame.unfold = 0f
+            // Behind a picture of the finished scene there is nothing to unfold.
+            if (cover == null) frame.unfold = 0f
         }
         frame.unfold = minOf(1f, frame.unfold + dt / UNFOLD_SECONDS)
         if (attention) pace.wake()
@@ -502,7 +589,7 @@ class StageRenderer(
     private fun activityOf(settings: WallpaperSettings): Activity {
         val scrolling = abs(scrolled - scroll * settings.motion.parallax * SCROLL_REACH) > 0.0006f || abs(frame.clock - clockTarget(settings)) > 0.004f
         return when {
-            frame.unfold < 1f || scrolling || sky.isSweeping -> {
+            frame.unfold < 1f || scrolling || sky.isSweeping || cover != null -> {
                 calm = 0f
                 // A thunderstorm would keep the scene awake for ever.
                 if (!sky.isFlashing || scrolling || frame.unfold < 1f) pace.wake()
@@ -542,6 +629,14 @@ class StageRenderer(
         val CLEAR_AIR = WeatherSettings(clouds = 0.2f)
         val AFTER_RAIN = WeatherSettings(clouds = 0.52f)
         const val PALE = 0.8f
+        const val UNCOVER_SECONDS = 0.6f
+        const val UNCOVER_STEP = 0.04f
+
+        /** Brightness of a stored picture that was taken at quite another hour. */
+        const val WRONG_LIGHT = 0.35f
+
+        /** Enough for most phones, and a quarter of the memory on the largest. */
+        const val PICTURE_WIDTH = 720
 
         /** Seconds after the last touch from when a film alone sets the pace. */
         const val FILM_ALONE = 1.2f

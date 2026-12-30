@@ -45,6 +45,12 @@ system's compositor does for free. Another size would mean baking all artwork an
 
 A picture is a copy of the frame on that surface (`Pictures`), so what is saved is what was seen.
 
+Android may end the process at any time to get its memory back, and shows black until the wallpaper draws again. Preparing a
+scene takes more than a second, so `LastPicture` keeps one picture of the home screen, taken when it goes out of sight and at
+most every twenty minutes. A new context shows it first (`onFirstLight`), prepares the scene, and then blends into it. The
+picture is stored without the clock, which would be wrong, and is dimmed if it was taken at quite another hour. `Stage` also
+holds back the surface until the settings have been read, so the wrong scene is never prepared.
+
 `Look` in `core/model` is a copy of the settings under a name. Applying one leaves alone what belongs to the phone: battery
 settings, and changes made in other scenes.
 

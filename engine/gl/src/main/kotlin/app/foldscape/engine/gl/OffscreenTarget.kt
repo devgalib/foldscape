@@ -15,6 +15,31 @@ object OffscreenTarget {
         draw: () -> Unit,
     ): Bitmap = Session(width, height).use { it.picture(draw) }
 
+    /**
+     * Lets [draw] paint a picture beside the surface of the current context, which stays as it is.
+     *
+     * The caller sets the viewport. Returns null if the driver cannot do it.
+     */
+    fun capture(
+        width: Int,
+        height: Int,
+        draw: () -> Unit,
+    ): Bitmap? {
+        val canvas = GlTexture.empty(width, height)
+        val frame = IntArray(1).also { GLES20.glGenFramebuffers(1, it, 0) }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, frame[0])
+        canvas.attach()
+        try {
+            if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) != GLES20.GL_FRAMEBUFFER_COMPLETE) return null
+            draw()
+            return read(width, height)
+        } finally {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+            GLES20.glDeleteFramebuffers(1, frame, 0)
+            canvas.release()
+        }
+    }
+
     /** A context that stays open for several pictures of one size. Stick to one thread. */
     class Session(
         private val width: Int,

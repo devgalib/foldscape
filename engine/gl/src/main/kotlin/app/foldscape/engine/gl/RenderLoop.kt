@@ -88,6 +88,7 @@ class RenderLoop(
                 schedule(0L)
             } else {
                 cancel()
+                if (target != null) guarded { renderer.onHidden() }
             }
         }
     }
@@ -159,7 +160,10 @@ class RenderLoop(
         val created = active.createWindowSurface(surface)
         target = created
         active.makeCurrent(created)
-        if (core == null) renderer.onContextCreated()
+        if (core == null) {
+            if (renderer.onFirstLight(width, height)) active.swapBuffers(created)
+            renderer.onContextCreated()
+        }
         renderer.onSurfaceChanged(width, height)
     }
 

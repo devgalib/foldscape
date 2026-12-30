@@ -1,6 +1,7 @@
 package app.foldscape.engine.paper.render
 
 import android.opengl.GLES20
+import app.foldscape.engine.core.Ahead
 import app.foldscape.engine.core.Atmosphere
 import app.foldscape.engine.core.TAU
 import app.foldscape.engine.core.clamp01
@@ -11,11 +12,13 @@ import app.foldscape.engine.core.wrap
 import app.foldscape.engine.gl.GlBuffer
 import app.foldscape.engine.gl.GlProgram
 import app.foldscape.engine.gl.GlTexture
+import app.foldscape.engine.gl.StillPass
 import app.foldscape.engine.paper.Ink
 import app.foldscape.engine.paper.Palette
 import app.foldscape.engine.paper.actor.ActorFrame
 import app.foldscape.engine.paper.art.PaperAtlas
 import app.foldscape.engine.paper.art.Sprite
+import app.foldscape.engine.paper.film.FilmMesh
 import app.foldscape.engine.paper.film.FilmReel
 import app.foldscape.engine.paper.scene.PaperLayer
 import app.foldscape.engine.paper.scene.PaperScene
@@ -40,6 +43,8 @@ enum class Litter { NONE, LEAVES, PETALS }
  * current GL context.
  */
 class PaperRenderer {
+    // Computed while this thread waits for the shader compiler.
+    private var grainTexels: Ahead<ByteBuffer>? = Ahead(PaperGrain::create)
     private val paper = PaperProgram()
     private val sky = SkyProgram()
     private val fall = ParticleProgram(Shaders.FALL_VERTEX)
@@ -54,7 +59,7 @@ class PaperRenderer {
     private var fireflies: ParticleProgram? = null
     private val meteors = Meteors()
     private val particles = Particles()
-    private val grain = GlTexture.tile(PaperGrain.SIZE, PaperGrain.create())
+    private val grain = GlTexture.tile(PaperGrain.SIZE, requireNotNull(grainTexels).get())
     private val indices = GlBuffer.indices()
     private val skyQuad = GlBuffer.vertices()
     private val staticMesh = GlBuffer.vertices()
@@ -117,6 +122,7 @@ class PaperRenderer {
         private set
 
     init {
+        grainTexels = null
         uploadIndices()
         val corners = floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f)
         val quad = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer()
@@ -137,8 +143,15 @@ class PaperRenderer {
         GLES20.glViewport(0, 0, width, height)
     }
 
-    /** Uploads a compiled scene, which can be done once, and drops the previous one. */
-    fun setScene(next: PaperScene) {
+    /**
+     * Uploads a compiled scene, which can be done once, and drops the previous one.
+     *
+     * @param film the drawings of its performer, if they have been prepared ahead
+     */
+    fun setScene(
+        next: PaperScene,
+        film: FilmMesh? = null,
+    ) {
         atlasTexture?.release()
         atlasTexture = next.atlas.upload()
         staticMesh.uploadStatic(next.mesh.sizeInBytes, next.mesh.toNative())
@@ -148,7 +161,7 @@ class PaperRenderer {
         actorRanges = IntArray(next.layers.size + 2)
         layerOffsets = FloatArray(next.layers.size)
         reel?.release()
-        reel = next.performer?.let { FilmReel(it.film) }
+        reel = next.performer?.let { FilmReel(it.film, film ?: FilmMesh(it.film)) }
         scene = next
         table.invalidate()
     }
@@ -208,6 +221,18 @@ class PaperRenderer {
         }
         drawFall(scene, frame, front = true)
         if (air.fireflies > 0.01f) drawFireflies(scene, air.fireflies)
+        GLES20.glDisable(GLES20.GL_BLEND)
+    }
+
+    /** Lays a picture over everything, for a soft change from it to the scene. */
+    fun cover(
+        still: StillPass,
+        opacity: Float,
+        brightness: Float,
+    ) {
+        GLES20.glEnable(GLES20.GL_BLEND)
+        enableAttributes(1)
+        still.draw(opacity, brightness)
         GLES20.glDisable(GLES20.GL_BLEND)
     }
 

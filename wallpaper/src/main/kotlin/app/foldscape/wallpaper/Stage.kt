@@ -27,13 +27,14 @@ class Stage(
     context: Context,
     private val graph: StageGraph,
     private val conditions: DeviceConditions,
+    lastPicture: LastPicture? = null,
 ) {
     private val display =
         context.applicationContext.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
 
     @Volatile
     private var refreshRate = display?.refreshRate ?: 60f
-    private val renderer = StageRenderer(context.applicationContext, graph.themes, conditions)
+    private val renderer = StageRenderer(context.applicationContext, graph.themes, conditions, lastPicture = lastPicture, workers = WORKERS)
     private val loop = RenderLoop("foldscape-render", renderer, { refreshRate }, FramePolicy::delayMillis)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val tilt = TiltSensor(context.applicationContext, display) { renderer.lean = it }
@@ -43,11 +44,18 @@ class Stage(
     private var livePlace: Place? = null
     private var visible = false
 
+    /** A surface that waits for the settings. Without them the wrong scene would be prepared first. */
+    private var waiting: (() -> Unit)? = null
+    private var settled = false
+
     init {
         renderer.onRest = { scope.launch { updateTilt() } }
         scope.launch {
             graph.settings.settings.collect {
                 renderer.settings = it
+                settled = true
+                waiting?.invoke()
+                waiting = null
                 updateTilt()
                 loop.requestFrame()
             }
@@ -75,9 +83,14 @@ class Stage(
         surface: Surface,
         width: Int,
         height: Int,
-    ) = loop.setSurface(surface, width, height)
+    ) {
+        if (settled) loop.setSurface(surface, width, height) else waiting = { loop.setSurface(surface, width, height) }
+    }
 
-    fun clearSurface() = loop.clearSurface()
+    fun clearSurface() {
+        waiting = null
+        loop.clearSurface()
+    }
 
     fun setVisible(value: Boolean) {
         visible = value
@@ -142,5 +155,10 @@ class Stage(
         val place = livePlace
         if (!visible || place == null || weatherJob?.isActive == true) return
         weatherJob = scope.launch { graph.weather.refreshIfStale(place) }
+    }
+
+    private companion object {
+        /** Leaves half of the processor to whatever else is starting at the same moment. */
+        val WORKERS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     }
 }

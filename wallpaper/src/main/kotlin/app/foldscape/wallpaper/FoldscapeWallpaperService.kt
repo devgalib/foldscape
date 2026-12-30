@@ -6,6 +6,7 @@ import android.os.PowerManager
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import android.view.View
+import java.io.File
 
 /** Hosts a [Stage] behind the launcher and, where the system allows it, the lock screen. */
 class FoldscapeWallpaperService : WallpaperService() {
@@ -13,7 +14,13 @@ class FoldscapeWallpaperService : WallpaperService() {
 
     private inner class StageEngine : Engine() {
         private val graph = (applicationContext as StageGraph.Provider).stageGraph
-        private val stage = Stage(this@FoldscapeWallpaperService, graph, SystemConditions(this@FoldscapeWallpaperService))
+        private val stage =
+            Stage(
+                context = this@FoldscapeWallpaperService,
+                graph = graph,
+                conditions = SystemConditions(this@FoldscapeWallpaperService),
+                lastPicture = LastPicture(File(noBackupFilesDir, "last")),
+            )
         private val power = getSystemService(PowerManager::class.java)
         private val pages = HomePages()
         private var screenWasOff = true

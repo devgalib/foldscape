@@ -2,6 +2,7 @@ package app.foldscape.engine.paper.art
 
 import app.foldscape.engine.core.PackedRect
 import app.foldscape.engine.core.ShelfPacker
+import app.foldscape.engine.core.shareOut
 import app.foldscape.engine.gl.GlTexture
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -73,11 +74,14 @@ class PaperAtlas private constructor(
          *
          * When they do not fit in [maxSize] the density is lowered until they do. Very tall
          * screens and weak GPUs get slightly softer paper instead of a failure.
+         *
+         * @param workers how many threads may share the work
          */
         fun bake(
             cutouts: List<Cutout>,
             requestedDensity: Float,
             maxSize: Int,
+            workers: Int = 1,
         ): PaperAtlas {
             var density = requestedDensity
             while (true) {
@@ -88,7 +92,7 @@ class PaperAtlas private constructor(
                 for ((width, height) in SHAPES) {
                     if (width > maxSize || height > maxSize) break
                     val rects = ShelfPacker.pack(sizes, width, height) ?: continue
-                    return assemble(plans, rects, width, height, density, shadow, band)
+                    return assemble(plans, rects, width, height, density, shadow, band, workers)
                 }
                 density *= 0.88f
             }
@@ -102,14 +106,17 @@ class PaperAtlas private constructor(
             density: Float,
             shadow: Int,
             band: Int,
+            workers: Int,
         ): PaperAtlas {
             val pixels = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder())
-            val baker = CutoutBaker(density)
+            // Every cutout has its own place in the atlas, so they can be baked in any order.
+            shareOut(plans.size, workers, prepare = { CutoutBaker(density) to pixels.duplicate() }) { (baker, target), index ->
+                baker.bake(plans[index], target, width, rects[index].x, rects[index].y)
+            }
             val unit = density * UNITS
             val sprites =
                 plans.withIndex().associate { (index, plan) ->
                     val rect = rects[index]
-                    baker.bake(plan, pixels, width, rect.x, rect.y)
                     plan.cutout.id to
                         Sprite(
                             cutout = plan.cutout,

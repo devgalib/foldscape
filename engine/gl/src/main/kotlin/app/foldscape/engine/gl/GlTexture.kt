@@ -1,6 +1,8 @@
 package app.foldscape.engine.gl
 
+import android.graphics.Bitmap
 import android.opengl.GLES20
+import android.opengl.GLUtils
 import java.nio.ByteBuffer
 
 /** A 2D texture owned by the current context. */
@@ -31,6 +33,9 @@ class GlTexture private constructor(
         )
     }
 
+    /** Makes this texture the canvas of the current framebuffer. */
+    fun attach() = GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, handle, 0)
+
     fun release() = GLES20.glDeleteTextures(1, intArrayOf(handle), 0)
 
     companion object {
@@ -38,7 +43,7 @@ class GlTexture private constructor(
         fun rgba(
             width: Int,
             height: Int,
-            pixels: ByteBuffer,
+            pixels: ByteBuffer?,
         ): GlTexture =
             GlTexture(width, height).apply {
                 bind(0)
@@ -55,6 +60,19 @@ class GlTexture private constructor(
                     GLES20.GL_UNSIGNED_BYTE,
                     pixels,
                 )
+            }
+
+        /** Something to paint on. */
+        fun empty(
+            width: Int,
+            height: Int,
+        ): GlTexture = rgba(width, height, null)
+
+        fun of(picture: Bitmap): GlTexture =
+            GlTexture(picture.width, picture.height).apply {
+                bind(0)
+                parameters(GLES20.GL_LINEAR, GLES20.GL_CLAMP_TO_EDGE)
+                GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, picture, 0)
             }
 
         /** A single-channel repeating tile. [size] must be a power of two on ES 2.0. */

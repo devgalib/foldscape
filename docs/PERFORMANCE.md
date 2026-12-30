@@ -78,6 +78,9 @@ PSS from `dumpsys meminfo`, same phone and scene. This phone does not report gra
 
 - Texels and static geometry are dropped as soon as the GPU has them (`PaperAtlas.upload`, `QuadBuffer.drop`).
 - Baking reuses its scratch memory, and what it leaves behind is collected once, when the scene has settled.
+- After a restart by Android the first picture used to take 2.2 s on the test phone. The stored one is there in about half a
+  second or less, the live scene about 1.3 s after it. Artwork is cut by up to four threads, and the film and the paper grain
+  are prepared beside it.
 - The settings screen shares a process with the wallpaper. A minute after it is left, its preview, pictures and OpenGL
   contexts are freed. Opening it again builds them anew.
 

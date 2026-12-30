@@ -3,8 +3,6 @@ package app.foldscape.engine.paper.film
 import android.opengl.GLES20
 import app.foldscape.engine.gl.GlBuffer
 import app.foldscape.engine.gl.GlProgram
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /**
  * A [Film] on the GPU.
@@ -15,6 +13,7 @@ import java.nio.ByteOrder
  */
 internal class FilmReel(
     private val film: Film,
+    private val mesh: FilmMesh = FilmMesh(film),
 ) {
     private val program = GlProgram(VERTEX, FRAGMENT, listOf("aPosition", "aNormal", "aPaint"))
     private val place = program.uniform("uPlace")
@@ -24,13 +23,11 @@ internal class FilmReel(
     private val table = FloatArray(MAX_COLORS * 3)
     private val vertices = GlBuffer.vertices()
     private val indices = GlBuffer.indices()
-    private val firstVertex = IntArray(film.drawings.size)
-    private val firstIndex = IntArray(film.drawings.size + 1)
 
     init {
         require(film.colors.size <= MAX_COLORS) { "a film has at most $MAX_COLORS colours" }
         paint(film.colors)
-        upload()
+        mesh.upload(vertices, indices)
     }
 
     /** Changes colours at once, without touching the drawings. */
@@ -38,53 +35,6 @@ internal class FilmReel(
         chosen.forEachIndexed { i, color ->
             for (channel in 0 until 3) table[i * 3 + channel] = (color shr (16 - 8 * channel) and 0xFF) / 255f
         }
-
-    private fun upload() {
-        val points = film.drawings.sumOf { drawing -> drawing.sumOf { it.outline.size / 2 } }
-        val mesh = ByteBuffer.allocateDirect(points * 2 * STRIDE).order(ByteOrder.nativeOrder())
-        // Each point gives one triangle at most, and each edge two for the rim.
-        val order = ByteBuffer.allocateDirect(points * 9 * 2).order(ByteOrder.nativeOrder())
-        film.drawings.forEachIndexed { index, drawing ->
-            firstVertex[index] = mesh.position() / STRIDE
-            firstIndex[index] = order.position() / 2
-            var base = 0
-            for (shape in drawing) base += add(shape, base, mesh, order)
-            check(base <= 0xFFFF) { "drawing $index is too detailed" }
-        }
-        firstIndex[film.drawings.size] = order.position() / 2
-        vertices.uploadStatic(mesh.position(), mesh.also { it.limit(it.position()).position(0) })
-        val used = order.position()
-        indices.uploadStatic(used, order.also { it.limit(used).position(0) })
-    }
-
-    private fun add(
-        shape: FilmShape,
-        base: Int,
-        mesh: ByteBuffer,
-        order: ByteBuffer,
-    ): Int {
-        if (Tessellator.isTiny(shape.outline)) return 0
-        val outline = if (Tessellator.area(shape.outline) < 0f) Tessellator.reversed(shape.outline) else shape.outline
-        val normals = Tessellator.normals(outline)
-        val n = outline.size / 2
-        for (i in 0 until n) {
-            for (side in 0..1) {
-                mesh.putShort((outline[i * 2] * SUBPIXELS).toInt().toShort())
-                mesh.putShort((outline[i * 2 + 1] * SUBPIXELS).toInt().toShort())
-                mesh.put((normals[i * 2] * NORMAL_SCALE).toInt().coerceIn(-127, 127).toByte())
-                mesh.put((normals[i * 2 + 1] * NORMAL_SCALE).toInt().coerceIn(-127, 127).toByte())
-                mesh.put(shape.color.toByte())
-                mesh.put(side.toByte())
-            }
-        }
-        for (corner in Tessellator.triangles(outline)) order.putShort((base + corner * 2).toShort())
-        for (i in 0 until n) {
-            val a = base + i * 2
-            val b = base + (i + 1) % n * 2
-            for (corner in intArrayOf(a, a + 1, b, b, a + 1, b + 1)) order.putShort(corner.toShort())
-        }
-        return n * 2
-    }
 
     /**
      * Draws one picture with the figures standing on the lower edge of the screen. The caller switches [ATTRIBUTES] on.
@@ -108,11 +58,16 @@ internal class FilmReel(
         GLES20.glUniform4f(place, 2f * scale / width, -2f * scale / height, -2f * scale * centre / width, -1f + 2f * scale * film.height / height)
         vertices.bind()
         indices.bind()
-        val start = firstVertex[drawing] * STRIDE
+        val start = mesh.firstVertex[drawing] * STRIDE
         GLES20.glVertexAttribPointer(0, 2, GLES20.GL_SHORT, false, STRIDE, start)
         GLES20.glVertexAttribPointer(1, 2, GLES20.GL_BYTE, false, STRIDE, start + 4)
         GLES20.glVertexAttribPointer(2, 2, GLES20.GL_UNSIGNED_BYTE, false, STRIDE, start + 6)
-        GLES20.glDrawElements(GLES20.GL_TRIANGLES, firstIndex[drawing + 1] - firstIndex[drawing], GLES20.GL_UNSIGNED_SHORT, firstIndex[drawing] * 2)
+        GLES20.glDrawElements(
+            GLES20.GL_TRIANGLES,
+            mesh.firstIndex[drawing + 1] - mesh.firstIndex[drawing],
+            GLES20.GL_UNSIGNED_SHORT,
+            mesh.firstIndex[drawing] * 2,
+        )
     }
 
     fun release() {
@@ -124,10 +79,8 @@ internal class FilmReel(
     companion object {
         /** Vertex attributes the film needs. */
         const val ATTRIBUTES = 3
-        private const val STRIDE = 8
+        private const val STRIDE = FilmMesh.STRIDE
         private const val MAX_COLORS = 8
-        private const val SUBPIXELS = 16f
-        private const val NORMAL_SCALE = 60f
 
         /** Share of the width that the figures may use. */
         private const val FILL = 0.94f
