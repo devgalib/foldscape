@@ -38,6 +38,7 @@ import app.foldscape.core.designsystem.FoldIcons
 import app.foldscape.core.designsystem.IconDisc
 import app.foldscape.core.designsystem.PosterCard
 import app.foldscape.core.model.Look
+import app.foldscape.core.model.PaletteChoice
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.engine.theme.ThemeManifest
@@ -55,8 +56,13 @@ internal fun suggestName(
     theme: ThemeManifest,
     settings: WallpaperSettings,
 ): String {
-    val part = if (settings.sky == SkyMode.LIVE) stringResource(settings.palette.title) else stringResource(settings.sky.title)
-    return stringResource(R.string.looks_suggestion, theme.name, part.lowercase())
+    val part =
+        when {
+            settings.sky != SkyMode.LIVE -> settings.sky.title
+            settings.palette != PaletteChoice.SEASONAL -> settings.palette.title
+            else -> return theme.name
+        }
+    return stringResource(R.string.looks_suggestion, theme.name, stringResource(part).lowercase())
 }
 
 /** One saved look. Tapping brings it back. */

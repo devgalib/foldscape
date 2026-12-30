@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -66,8 +67,11 @@ import kotlinx.coroutines.launch
 /** Space to both sides of everything in the app. */
 internal val MARGIN = 20.dp
 
-/** Share of the height that the current scene has for itself. The rest hints at what is below. */
-private const val HERO_SHARE = 0.80f
+/** What shows of the shelves below the current scene, as an invitation to scroll. */
+private val PEEK = 84.dp
+
+/** Text larger than this no longer fits into one row of buttons. */
+private const val LARGE_TEXT = 1.1f
 
 /**
  * The current scene in full, then everything there is to choose from.
@@ -93,7 +97,7 @@ internal fun Gallery(
     val wall = MaterialTheme.colorScheme.background
     val theme = remember(settings.themeId) { model.graph.themes.theme(settings.themeId) }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val hero = maxHeight * HERO_SHARE
+    val hero = maxHeight - bottom - PEEK
 
     fun show(change: () -> Unit) {
         change()
@@ -102,23 +106,20 @@ internal fun Gallery(
     LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(bottom = bottom)) {
         item("hero") {
             if (wide) {
-                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(MARGIN)) { Current(theme, active, onEdit, onPicture, light = false) }
+                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(MARGIN)) {
+                    Title(theme, active, MaterialTheme.colorScheme.onBackground)
+                    Buttons(active, onEdit, onPicture)
+                }
             } else {
                 Box(Modifier.fillMaxWidth().height(hero).stageGestures(preview)) {
-                    TopShade()
-                    Text(
-                        stringResource(R.string.brand),
-                        Modifier.statusBarsPadding().padding(horizontal = MARGIN, vertical = 14.dp),
-                        color = OnGlass,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Column(
+                    TopShade(extra = 230.dp, strength = 0.56f)
+                    Title(theme, active, OnGlass, Modifier.statusBarsPadding().padding(horizontal = MARGIN, vertical = 18.dp))
+                    Box(
                         Modifier
                             .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .background(Brush.verticalGradient(0f to Color.Transparent, 0.34f to wall.copy(alpha = 0.62f), 0.72f to wall))
-                            .padding(start = MARGIN, end = MARGIN, top = 84.dp, bottom = 26.dp),
-                    ) { Current(theme, active, onEdit, onPicture, light = true) }
+                            .background(Brush.verticalGradient(0f to Color.Transparent, 0.55f to wall.copy(alpha = 0.6f), 1f to wall))
+                            .padding(start = MARGIN, end = MARGIN, top = 44.dp, bottom = 24.dp),
+                    ) { Buttons(active, onEdit, onPicture) }
                 }
             }
         }
@@ -150,29 +151,42 @@ internal fun Gallery(
     if (scrolled) Box(Modifier.fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).background(wall.copy(alpha = 0.94f)))
 }
 
-/** Name of the current scene and what can be done with it. */
+/** Name of the current scene. */
 @Composable
-private fun Current(
+private fun Title(
     theme: ThemeManifest,
+    active: Boolean,
+    ink: Color,
+    modifier: Modifier = Modifier,
+) = Column(modifier) {
+    if (active) Status(Modifier.padding(bottom = 6.dp))
+    Text(theme.name, Modifier.semantics { heading() }, color = ink, style = MaterialTheme.typography.displayLarge)
+    Text(
+        theme.place?.let { "${it.name}, ${it.country}" } ?: theme.tagline,
+        Modifier.padding(top = 4.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = ink.copy(alpha = 0.84f),
+    )
+}
+
+/** What can be done with the current scene. */
+@Composable
+private fun Buttons(
     active: Boolean,
     onEdit: () -> Unit,
     onPicture: () -> Unit,
-    light: Boolean,
-) {
-    if (active) Status(Modifier.padding(bottom = 8.dp))
-    Text(theme.name, Modifier.semantics { heading() }, style = if (light) MaterialTheme.typography.displayLarge else MaterialTheme.typography.displaySmall)
-    Text(
-        listOfNotNull(theme.place?.let { "${it.name}, ${it.country}" }, theme.tagline).joinToString("  ·  "),
-        Modifier.padding(top = 6.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
-    )
-    Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+) = Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val stacked = !active && LocalDensity.current.fontScale > LARGE_TEXT
+    if (stacked) SetButton(Modifier.fillMaxWidth())
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val label = stringResource(R.string.customise)
         if (active) {
-            SolidButton(stringResource(R.string.customise), onEdit, Modifier.weight(1f), FoldIcons.Customise)
+            SolidButton(label, onEdit, Modifier.weight(1f), FoldIcons.Customise)
+        } else if (stacked) {
+            QuietButton(label, onEdit, Modifier.weight(1f), FoldIcons.Customise)
         } else {
             SetButton(Modifier.weight(1f))
-            QuietButton(stringResource(R.string.customise), onEdit, icon = FoldIcons.Customise)
+            QuietButton(label, onEdit)
         }
         IconDisc(FoldIcons.Camera, stringResource(R.string.picture_take), onPicture, size = 50.dp)
     }
@@ -220,16 +234,44 @@ private fun Looks(
 ) {
     val looks by model.looks.collectAsLooks()
     var naming by rememberSaveable { mutableStateOf(false) }
-    Heading(stringResource(R.string.looks_title), Modifier.padding(horizontal = MARGIN), stringResource(R.string.looks_note))
-    LazyRow(contentPadding = PaddingValues(horizontal = MARGIN), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        item("new") { NewLook(Modifier.width(118.dp)) { naming = true } }
-        items(looks, key = { it.id }) { look -> LookCard(model, look, settings, messages, Modifier.animateItem()) { show { model.applyLook(look) } } }
+    if (looks.isEmpty()) {
+        FirstLook(Modifier.padding(horizontal = MARGIN)) { naming = true }
+    } else {
+        Heading(stringResource(R.string.looks_title), Modifier.padding(horizontal = MARGIN), stringResource(R.string.looks_note))
+        LazyRow(contentPadding = PaddingValues(horizontal = MARGIN), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            item("new") { NewLook(Modifier.width(118.dp)) { naming = true } }
+            items(looks, key = { it.id }) { look -> LookCard(model, look, settings, messages, Modifier.animateItem()) { show { model.applyLook(look) } } }
+        }
     }
     if (naming) {
         NameDialog(stringResource(R.string.looks_save), suggestName(theme, settings), onDismiss = { naming = false }) {
             naming = false
             model.saveLook(it, settings)
         }
+    }
+}
+
+/** Explains what looks are, as long as there are none. */
+@Composable
+private fun FirstLook(
+    modifier: Modifier,
+    onClick: () -> Unit,
+) = Row(
+    modifier
+        .fillMaxWidth()
+        .clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .clickable(role = Role.Button, onClick = onClick)
+        .padding(16.dp),
+    horizontalArrangement = Arrangement.spacedBy(14.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Box(Modifier.size(42.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(FoldIcons.Bookmark, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(R.string.looks_save), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.looks_first_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

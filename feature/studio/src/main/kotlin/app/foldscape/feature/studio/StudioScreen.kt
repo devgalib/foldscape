@@ -34,6 +34,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -77,6 +79,9 @@ internal enum class Page {
 
 /** Share of the height that the open panel of the editor takes. */
 private const val PANEL_SHARE = 0.52f
+
+/** Share of the height by which scenes with figures move up in the gallery. */
+private const val FIGURE_LIFT = 0.1f
 
 /**
  * The whole app: one living wallpaper, and what lies on top of it.
@@ -117,6 +122,7 @@ fun StudioScreen(model: StudioViewModel = viewModel()) {
             if (settings == null) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
             } else if (wide) {
+                LaunchedEffect(page) { if (page != Page.PICTURE) preview.stage.showClock(true) }
                 Row(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         LivePreview(preview, covered = false, { 1f }, { 0f }, Modifier.fillMaxSize().stageGestures(preview))
@@ -143,7 +149,12 @@ fun StudioScreen(model: StudioViewModel = viewModel()) {
                 val room = with(density) { (maxHeight - dock - (panel - dock) * raised - inset - 30.dp).toPx() }
                 val full = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
                 val small = minOf(room / full.height, 0.86f)
-                val top = with(density) { (inset + 12.dp).toPx() } * zoomed
+                // Figures stand at the bottom, where the buttons of the gallery are. The sky can spare what they need.
+                val figures = remember(settings.themeId) { model.graph.themes.theme(settings.themeId).actors.any { it.film != null } }
+                val lift by animateFloatAsState(if (page == Page.GALLERY && figures) FIGURE_LIFT else 0f, tween(460, easing = FastOutSlowInEasing), label = "lift")
+                val top = with(density) { (inset + 12.dp).toPx() } * zoomed - lift * full.height
+                // The name of the scene takes the place of the clock.
+                LaunchedEffect(page) { if (page != Page.PICTURE) preview.stage.showClock(page == Page.EDITOR) }
                 val scale = 1f + (small - 1f) * zoomed
                 LivePreview(preview, covered = page == Page.GALLERY && scrolled, { scale }, { top }, Modifier.fillMaxSize())
                 Wall(zoomed, scale, top, Modifier.fillMaxSize())
@@ -227,13 +238,16 @@ private fun Wall(
 
 /** Keeps the status bar readable above a bright sky. */
 @Composable
-internal fun TopShade() {
+internal fun TopShade(
+    extra: Dp = 76.dp,
+    strength: Float = 0.42f,
+) {
     val inset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(
         Modifier
             .fillMaxWidth()
-            .height(inset + 76.dp)
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent))),
+            .height(inset + extra)
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = strength), Color.Transparent))),
     )
 }
 

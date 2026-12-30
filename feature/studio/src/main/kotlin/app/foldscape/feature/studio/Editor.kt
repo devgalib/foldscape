@@ -322,7 +322,7 @@ private fun Settings(
             state = list,
             modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
             contentPadding = PaddingValues(start = MARGIN, end = MARGIN, top = 4.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+            verticalArrangement = Arrangement.spacedBy(if (shown == Section.LIFE) 12.dp else 28.dp),
         ) {
             when (shown) {
                 Section.COLOURS -> colourSection(model, settings, theme)

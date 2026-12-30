@@ -101,6 +101,7 @@ private val Type =
 
 private val Corners =
     Shapes(
+        extraSmall = RoundedCornerShape(14.dp),
         small = RoundedCornerShape(10.dp),
         medium = RoundedCornerShape(16.dp),
         large = RoundedCornerShape(22.dp),

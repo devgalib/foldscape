@@ -25,7 +25,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +69,6 @@ internal fun PictureMode(
     var busy by remember { mutableStateOf(false) }
     // Lock screens and galleries add a clock of their own, so ours is left out unless asked for.
     LaunchedEffect(withClock) { preview.stage.showClock(withClock) }
-    DisposableEffect(preview) { onDispose { preview.stage.showClock(true) } }
     BackHandler(picture != null) { picture = null }
 
     val taken = picture
