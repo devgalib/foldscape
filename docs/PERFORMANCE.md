@@ -13,7 +13,7 @@ each one cheap.
 | Swiping or unfolding | 30 | 60 | 60 |
 | Battery saver or a hot phone | 15, or 30 while swiping | 15, or 30 while swiping | 15, or 30 while swiping |
 
-A film ignores this table. It draws once per drawing, whenever that is due, and not at all between performances.
+A film ignores this table. It draws once per drawing, whenever that is due.
 
 With "Rest when you do nothing" on, a scene slows down after ten seconds without a touch, stops, and then needs no
 frames either (`Pace`). Fireworks and shooting stars are allowed to finish first. The tilt sensor sleeps with it.
@@ -25,7 +25,7 @@ Two things raise the rate for as long as they last, and no longer: fireworks in 
 star, which gets the "Swiping" row for its one second.
 
 The tilt sensor reads gravity 15 times a second, only while the wallpaper is visible. It stays off in Saver, under the
-system's battery saver, when movement or tilt depth is set to zero, and in studio scenes.
+system's battery saver, and when movement or tilt depth is set to zero.
 
 These are ceilings. Every frame is held for the same whole number of screen refreshes, because an even rhythm looks
 smoother than a faster uneven one. The render thread asks for one delayed vsync per frame, so it does not wake in between.
@@ -39,8 +39,7 @@ system's wallpaper preview. CPU is utime + stime from `/proc/PID/stat` over 10 t
 | --- | --- | --- |
 | Visible | 30 | 15.6 % |
 | Settled, all three scenes | 20 | 9.7 to 10.6 % |
-| The Invitation, at its own speed | 8.5 to 9.8 | 7.0 % |
-| The Invitation between dances (debug build) | 0 | 0.0 % |
+| The Invitation, on the home screen | 8.5 to 9.8 | 8.3 % |
 | Lauterbrunnen at rest, over 25 seconds | 0 | 0.0 % |
 | Hidden | 0 | 0.0 % |
 

@@ -69,20 +69,17 @@ such drawings exactly as they were made.
 ```json
 "behavior": "film", "art": [], "film": {
   "file": "duet.flip", "poster": 1.95, "until": 6.93,
-  "tints": [{"id": "cloth", "name": "Black clothes", "color": 2}, {"id": "backdrop", "name": "Background", "color": 0}]
+  "tints": [{"id": "cloth", "name": "Black clothes", "color": 2}, {"id": "backdrop", "name": "Scenery"}]
 }
 ```
 
 `poster` is the moment shown in still pictures. The film runs to `until`, then back to its beginning, so that the figures
-stay in view and the loop has no jump. A film carries its own colours, so use it with `"studio": true`. Each of the `tints`
-gets a row of colours in the app. `color` is a position in the table that the tracer prints.
+stay in view and the loop has no jump. It never stops. Each of the `tints` gets a row of colours in the app. `color` is a
+position in the table that the tracer prints. A tint without it stands for the scenery around the figures: one chosen colour
+is turned into a whole palette of paper tones.
 
-A film plays for ever unless it has a `loop` control. With one, it plays once when the phone is unlocked or tapped and rests
-on the poster in between, and the control is the switch for dancing without a stop:
-
-```json
-{"id": "loop", "kind": "toggle", "label": "Dance without stopping", "default": 0}
-```
+The figures stand in front of ordinary layers. Gaps between their arms must be real holes, or the backdrop of the video
+shows through them. The tracer cuts them.
 
 A `.flip` file holds outlines, not pixels. It stays sharp on any screen, needs no video decoder, and the engine sleeps until
 the next drawing is due. Make one from flat line animation:
@@ -107,7 +104,12 @@ app then offers its live weather:
 Look up real proportions before drawing a building, and note them in the artwork file. `MughalArt.kt` is drawn at a fixed
 scale of units to the metre.
 
-`"studio": true` gives a plain backdrop in the background colour of the film, without sun, stars, weather or seasons.
+## Framing and rare moments
+
+A layer with `"centered": true` puts x = 0 in the middle of the screen, so that an arch frames the scene on every width.
+
+`"aurora": true` says that the land lies far enough north, or high enough, for northern lights on winter nights.
+`"fireflies": true` says that there is grass for them to rise from. `RareMoments` decides when. Rainbows need no permission.
 
 ## Artwork
 

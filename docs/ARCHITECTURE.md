@@ -40,6 +40,14 @@ Neither waits for the other, except in `clearSurface`, which the platform requir
 `Stage` runs a scene on a surface. The wallpaper service and the preview in the app both host one, so the preview is not a
 simulation.
 
+In the app the preview always has the size of the screen. The editor shows it as a small phone by scaling its surface, which the
+system's compositor does for free. Another size would mean baking all artwork anew. While the gallery covers it, it stops.
+
+A picture is a copy of the frame on that surface (`Pictures`), so what is saved is what was seen.
+
+`Look` in `core/model` is a copy of the settings under a name. Applying one leaves alone what belongs to the phone: battery
+settings, and changes made in other scenes.
+
 ## Controls come from the scene
 
 An actor lists its own controls in the manifest. `ControlTable` gives each a slot in a float array, which is what actors
@@ -72,6 +80,9 @@ for a day more. `StageRenderer` turns the day into what the engine understands:
   vertex shader that reuses the particle field of rain and stars. A shell costs a few uniforms and two or three draw calls.
 - **Shooting stars** (`Meteors`) are a sunbeam squeezed to a hair: two quads, twice a minute.
 
+- **Rare moments** (`RareMoments`) follow from date, season, sun and weather, without a stored state. `WonderPass` paints the
+  rainbow and the northern lights as one quad each and compiles its shaders on first use. Fireflies reuse the particle field.
+
 `DailyScene` picks the scene of the day from the date alone. `ThemeCatalog.today` swaps it into the settings on their way to
 the stage, so nothing is written to disk at midnight and the scene chosen by hand comes back when the option is turned off.
 
@@ -79,6 +90,6 @@ the stage, so nothing is written to disk at midnight and the scene chosen by han
 
 - **OpenGL ES 2.0, not Vulkan or a game engine.** The scene is textured quads. ES 2.0 runs everywhere and the whole engine
   is small enough to read.
-- **No dependency-injection framework.** `StageGraph` has four objects.
+- **No dependency-injection framework.** `StageGraph` has five objects.
 - **Platform `HttpURLConnection`.** Two GET requests do not justify a networking library.
 - **The engine does not know the themes.** `themes` depends on `engine`, never the reverse.
