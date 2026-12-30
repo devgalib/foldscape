@@ -61,6 +61,7 @@ class SnapshotActivity : Activity() {
         val graph = (application as StageGraph.Provider).stageGraph
         // Only the last part, so that no name leads out of the folder.
         val name = File(request.getStringExtra("name") ?: "snapshot").name
+        if (name.contains("..")) throw IllegalArgumentException("\"$name\" is not a file name")
         val started = System.nanoTime()
         val bitmap =
             ThemeSnapshots(applicationContext, graph.themes).render(
