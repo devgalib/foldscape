@@ -30,6 +30,8 @@ adjusted on its own.
 - **Pictures**: stop the scene at a moment you like, then save it, share it or put it on the lock screen.
 - No ads, no account, no analytics.
 
+![The gallery with The Invitation, the editor with northern lights over Lantern Bay, and the colours of the dance](docs/images/app.webp)
+
 ![Eid lanterns over the Taj Mahal and Willow Valley, New Year fireworks over Lantern Bay and Oia](docs/images/festive.webp)
 
 ## Made to be left running
@@ -44,7 +46,7 @@ Measured on an itel S665L (Mali-G57, 720 x 1612, 60 Hz) with an optimised build.
 | The Invitation, dancing | as drawn, 8 to 10 a second | 8.3 % |
 | Any other scene with "Rest when you do nothing" on, after about 15 seconds | 0 | 0.0 % |
 
-The wallpaper on its own takes 29 to 40 MB of memory, and the app is a 1.8 MB download.
+The wallpaper on its own takes 29 to 40 MB of memory, and the app is a 2 MB download.
 
 More than half of the CPU time is the system's own cost of presenting a frame. See
 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the method and for how to repeat it.
