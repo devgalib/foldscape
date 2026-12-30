@@ -101,4 +101,8 @@ Live weather is off until you turn it on. It then sends coordinates rounded to a
 
 [Apache 2.0](LICENSE). The clock uses [Comfortaa](docs/licenses/Comfortaa-OFL.txt) and the titles use a
 subset of [Noto Serif](docs/licenses/NotoSerif-OFL.txt), both under the SIL Open Font License.
+
+The drawings of The Invitation (`themes/src/main/assets/themes/duet.flip`, and pictures of them) were traced from a video. They
+are not covered by the Apache licence, so please do not reuse them elsewhere.
+
 Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
