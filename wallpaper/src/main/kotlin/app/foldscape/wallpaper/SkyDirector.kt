@@ -2,15 +2,19 @@ package app.foldscape.wallpaper
 
 import app.foldscape.core.astro.MoonPhase
 import app.foldscape.core.astro.SolarCalculator
+import app.foldscape.core.model.PaletteChoice
 import app.foldscape.core.model.Place
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherReport
 import app.foldscape.engine.core.Atmosphere
 import app.foldscape.engine.core.SeededRandom
 import app.foldscape.engine.core.approach
+import app.foldscape.engine.theme.ThemeManifest
 import app.foldscape.themes.Season
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.TimeZone
 import kotlin.math.abs
@@ -34,6 +38,10 @@ class SkyDirector(
     private var fog = 0f
     private var wind = 0.3f
     private var storm = false
+    private var rainbow = 0f
+    private var aurora = 0f
+    private var fireflies = 0f
+    private var lastShower = NEVER
     private var settled = false
     private var posing = false
 
@@ -67,6 +75,7 @@ class SkyDirector(
         report: WeatherReport?,
         now: Long,
         turned: Boolean,
+        theme: ThemeManifest? = null,
     ) {
         aimSun(settings, now, turned)
         val weather = settings.weather
@@ -78,6 +87,40 @@ class SkyDirector(
         storm = live?.storm ?: weather.storm
         wind = live?.wind ?: (0.26f + 0.3f * rain + if (storm) 0.25f else 0f)
         air.moonPhase = MoonPhase.at(now).toFloat()
+        aimMoments(settings, now, theme)
+    }
+
+    private fun aimMoments(
+        settings: WallpaperSettings,
+        now: Long,
+        theme: ThemeManifest?,
+    ) {
+        if (rain > SHOWER) lastShower = now
+        val season =
+            when (settings.palette) {
+                PaletteChoice.SPRING -> Season.SPRING
+                PaletteChoice.SUMMER -> Season.SUMMER
+                PaletteChoice.MONSOON -> Season.MONSOON
+                PaletteChoice.AUTUMN -> Season.AUTUMN
+                PaletteChoice.WINTER -> Season.WINTER
+                else -> season(now, settings.weather.place)
+            }
+        val conditions =
+            RareMoments.Conditions(
+                time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()),
+                season = season,
+                sun = elevationTarget,
+                clouds = clouds,
+                rain = rain,
+                snow = snow,
+                wind = wind,
+                sinceRain = if (lastShower == NEVER) Float.POSITIVE_INFINITY else (now - lastShower) / 60_000f,
+                north = theme?.aurora == true,
+                meadow = theme?.fireflies == true,
+            )
+        rainbow = RareMoments.strength(RareMoment.RAINBOW, settings.rareMoment, conditions)
+        aurora = RareMoments.strength(RareMoment.AURORA, settings.rareMoment, conditions)
+        fireflies = RareMoments.strength(RareMoment.FIREFLIES, settings.rareMoment, conditions)
     }
 
     fun advance(dt: Float) {
@@ -93,7 +136,13 @@ class SkyDirector(
             air.wind = wind
             air.snowCover = coverFor(snow)
             air.runoff = rain
+            air.rainbow = rainbow
+            air.aurora = aurora
+            air.fireflies = fireflies
         }
+        air.rainbow = approach(air.rainbow, rainbow, 2.5f, dt)
+        air.aurora = approach(air.aurora, aurora, 2.5f, dt)
+        air.fireflies = approach(air.fireflies, fireflies, 2.5f, dt)
         elevation = approach(elevation, elevationTarget, 0.55f, dt)
         progress = approach(progress, progressTarget, 0.55f, dt)
         air.setSun(elevation, progress)
@@ -174,6 +223,11 @@ class SkyDirector(
     }
 
     companion object {
+        private const val NEVER = Long.MIN_VALUE
+
+        /** Rain from which a rainbow is worth waiting for. */
+        private const val SHOWER = 0.15f
+
         /**
          * Without a location, the time zone still says roughly where the sun is. A mid-northern
          * latitude keeps sunrise and sunset within an hour or so of the truth for most people.

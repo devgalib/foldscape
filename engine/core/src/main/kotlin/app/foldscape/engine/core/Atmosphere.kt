@@ -29,6 +29,11 @@ class Atmosphere {
     var fog = 0f
     var wind = 0.3f
 
+    /** Rare sights, each 0..1. */
+    var rainbow = 0f
+    var aurora = 0f
+    var fireflies = 0f
+
     /** Snow lying on the ground. Trails [snow], so it settles and thaws. */
     var snowCover = 0f
 

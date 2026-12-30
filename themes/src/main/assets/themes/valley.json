@@ -4,6 +4,8 @@
   "name": "Willow Valley",
   "tagline": "A river road below quiet peaks",
   "palette": "valley",
+  "aurora": true,
+  "fireflies": true,
   "layers": [
     {
       "id": "sky_clouds",

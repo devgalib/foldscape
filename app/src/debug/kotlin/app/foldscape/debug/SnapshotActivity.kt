@@ -8,6 +8,7 @@ import android.util.Log
 import app.foldscape.core.model.ClockSettings
 import app.foldscape.core.model.Festivity
 import app.foldscape.core.model.PaletteChoice
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherSettings
@@ -47,7 +48,7 @@ class SnapshotActivity : Activity() {
         for (field in fields.drop(1)) {
             val (key, value) = field.split('=', limit = 2)
             when (key) {
-                "theme", "palette", "sky", "festivity", "backdrop" -> request.putExtra(key, value)
+                "theme", "palette", "sky", "festivity", "backdrop", "moment" -> request.putExtra(key, value)
                 "width", "height" -> request.putExtra(key, value.toInt())
                 "storm", "clock" -> request.putExtra(key, value.toBoolean())
                 else -> request.putExtra(key, value.toFloat())
@@ -78,6 +79,7 @@ class SnapshotActivity : Activity() {
             palette = PaletteChoice.valueOf((intent.getStringExtra("palette") ?: "SUMMER").uppercase()),
             sky = SkyMode.valueOf((intent.getStringExtra("sky") ?: "DAY").uppercase()),
             festivity = Festivity.valueOf((intent.getStringExtra("festivity") ?: "NONE").uppercase()),
+            rareMoment = RareMoment.valueOf((intent.getStringExtra("moment") ?: "NONE").uppercase()),
             weather =
                 WeatherSettings(
                     clouds = intent.getFloatExtra("clouds", 0.35f),

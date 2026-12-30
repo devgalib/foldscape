@@ -6,6 +6,7 @@
   "palette": "fuji",
   "collection": "places",
   "place": {"name": "Fujiyoshida", "country": "Japan", "latitude": 35.501, "longitude": 138.801},
+  "fireflies": true,
   "layers": [
     {
       "id": "sky_clouds",

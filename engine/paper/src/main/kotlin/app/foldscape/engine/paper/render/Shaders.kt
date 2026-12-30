@@ -295,6 +295,38 @@ internal object Shaders {
         }
         """.trimIndent()
 
+    /** Fireflies wander on small closed paths near the ground. They are dark most of the time. */
+    val FIREFLY_VERTEX =
+        """
+        attribute highp vec4 aSeed;
+        attribute highp vec2 aCorner;
+        uniform highp vec4 uFall;
+        uniform highp vec4 uShape;
+        uniform highp vec4 uRegion;
+        uniform vec4 uColor;
+        varying highp vec2 vUv;
+        varying highp vec2 vGrain;
+        varying mediump vec3 vInk;
+        varying mediump vec3 vDetail;
+        varying mediump vec3 vBlend;
+
+        void main() {
+            float own = aSeed.y * 97.0;
+            float near = 1.0 - aSeed.w;
+            vec2 center = vec2(
+                aSeed.x * uFall.y + 0.030 * sin(uFall.x + own) + 0.012 * sin(uFall.x * 2.0 + own * 3.0),
+                0.10 + 0.27 * aSeed.w + 0.016 * sin(uFall.x * 2.0 + own * 1.7));
+            vec2 p = center + aCorner * uShape.xy * (0.55 + 0.75 * near);
+            gl_Position = vec4(p.x * 2.0 / uFall.y - 1.0, p.y * 2.0 - 1.0, 0.0, 1.0);
+            vUv = mix(uRegion.xy, uRegion.zw, aCorner * vec2(0.5, -0.5) + 0.5);
+            vGrain = vUv;
+            vInk = uColor.rgb;
+            vDetail = uColor.rgb;
+            float beat = max(0.0, sin(uFall.x * floor(2.0 + aSeed.w * 3.0) + own * 5.0));
+            vBlend = vec3(0.0, uColor.a * beat * beat, 0.0);
+        }
+        """.trimIndent()
+
     /** Attribute order defines locations. */
     val PAPER_ATTRIBUTES = listOf("aPosition", "aUv", "aGrain", "aMaterial", "aEffects")
     val SKY_ATTRIBUTES = listOf("aPosition")

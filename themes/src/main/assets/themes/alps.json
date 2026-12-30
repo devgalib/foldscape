@@ -6,6 +6,8 @@
   "palette": "alps",
   "collection": "places",
   "place": {"name": "Lauterbrunnen", "country": "Switzerland", "latitude": 46.594, "longitude": 7.908},
+  "aurora": true,
+  "fireflies": true,
   "layers": [
     {
       "id": "sky_clouds",

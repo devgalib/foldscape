@@ -25,6 +25,10 @@ data class ThemeManifest(
     val collection: ThemeCollection = ThemeCollection.LANDSCAPES,
     /** The real place a theme portrays, so that its own sun and weather can be shown. */
     val place: PlaceSpec? = null,
+    /** Snowy country in which northern lights are believable. */
+    val aurora: Boolean = false,
+    /** Grass and warm evenings, with fireflies on some of them. */
+    val fireflies: Boolean = false,
     /** Back to front. */
     val layers: List<LayerSpec>,
     val actors: List<ActorSpec> = emptyList(),

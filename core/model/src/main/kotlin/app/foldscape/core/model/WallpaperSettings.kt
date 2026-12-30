@@ -18,6 +18,7 @@ data class WallpaperSettings(
     val festivity: Festivity = Festivity.CALENDAR,
     /** Now and then one crosses a clear night. */
     val shootingStars: Boolean = true,
+    val rareMoment: RareMoment = RareMoment.NATURE,
     val clock: ClockSettings = ClockSettings(),
     val motion: MotionSettings = MotionSettings(),
     val paper: PaperSettings = PaperSettings(),
@@ -51,6 +52,10 @@ enum class PaletteChoice { SEASONAL, SPRING, SUMMER, MONSOON, AUTUMN, WINTER, KR
 /** [LIVE] follows the real sun; every other value pins the sky to one moment. */
 @Serializable
 enum class SkyMode { LIVE, DAWN, DAY, DUSK, NIGHT }
+
+/** What the sky shows once in a while. [NATURE] waits for the right evening; the others show it now, or never. */
+@Serializable
+enum class RareMoment { NATURE, RAINBOW, AURORA, FIREFLIES, NONE }
 
 /** Decoration for feast days. [CALENDAR] puts it up on the day; the others keep it up, or never do. */
 @Serializable

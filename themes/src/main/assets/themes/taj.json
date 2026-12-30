@@ -6,6 +6,7 @@
   "palette": "taj",
   "collection": "places",
   "place": {"name": "Agra", "country": "India", "latitude": 27.175, "longitude": 78.042},
+  "fireflies": true,
   "layers": [
     {
       "id": "sky_clouds",

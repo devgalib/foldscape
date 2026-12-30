@@ -47,6 +47,11 @@ class PaperRenderer {
     private val surface = ParticleProgram(Shaders.SURFACE_VERTEX)
     private val sparks = FireworksPass()
     private val fireworks = Fireworks()
+
+    // Made when they are first needed, which may be never.
+    private var rainbow: WonderPass? = null
+    private var aurora: WonderPass? = null
+    private var fireflies: ParticleProgram? = null
     private val meteors = Meteors()
     private val particles = Particles()
     private val grain = GlTexture.tile(PaperGrain.SIZE, PaperGrain.create())
@@ -88,6 +93,7 @@ class PaperRenderer {
     private var rainTime = 0f
     private var slowTime = 0f
     private var twinkle = 0f
+    private var curtains = 0f
     private var cloudDrift = 0.0
     private var lastCamera = Double.NaN
 
@@ -190,6 +196,7 @@ class PaperRenderer {
 
         drawSky(scene, frame)
         GLES20.glEnable(GLES20.GL_BLEND)
+        drawWonders(scene, frame)
         requireNotNull(atlasTexture).bind(0)
         if (air.night > 0.15f && air.clouds < 0.95f) drawStars(scene, air.night * (1f - 0.8f * air.clouds))
         if (display > 0f) drawFireworks(scene, frame)
@@ -200,6 +207,7 @@ class PaperRenderer {
             reel?.draw(performer.drawing, width, height, performer.scale, air.night)
         }
         drawFall(scene, frame, front = true)
+        if (air.fireflies > 0.01f) drawFireflies(scene, air.fireflies)
         GLES20.glDisable(GLES20.GL_BLEND)
     }
 
@@ -210,6 +218,9 @@ class PaperRenderer {
         stars.program.release()
         surface.program.release()
         sparks.release()
+        rainbow?.release()
+        aurora?.release()
+        fireflies?.program?.release()
         atlasTexture?.release()
         clockTexture?.release()
         grain.release()
@@ -225,6 +236,7 @@ class PaperRenderer {
         rainTime = wrap(rainTime + frame.dt * 1.7f, Particles.TIME_WRAP)
         slowTime = wrap(slowTime + frame.dt * (0.11f + wind * 0.06f), Particles.TIME_WRAP)
         twinkle = wrap(twinkle + frame.dt * 0.9f, TAU)
+        curtains = wrap(curtains + frame.dt * 0.13f, TAU)
         cloudDrift += frame.dt * (0.5 + wind)
     }
 
@@ -390,6 +402,43 @@ class PaperRenderer {
         enableAttributes(1)
         GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+    }
+
+    private fun drawWonders(
+        scene: PaperScene,
+        frame: SceneFrame,
+    ) {
+        val air = frame.air
+        // While layers are still rising there is sky where they will be.
+        val floor = if (frame.unfold < 1f) 0f else scene.skyFloor
+        if (air.rainbow > 0.01f) {
+            val pass = rainbow ?: WonderPass(WonderPass.RAINBOW).also { rainbow = it }
+            // Opposite the sun, with its foot behind the hills.
+            pass.draw(aspect, floor, aspect * (1f - 0.62f * air.sunTravel), 0.43f, air.rainbow * (1f - air.ceiling))
+        }
+        if (air.aurora > 0.01f) {
+            val pass = aurora ?: WonderPass(WonderPass.AURORA).also { aurora = it }
+            pass.draw(aspect, floor, curtains, 0f, air.aurora * air.night * (1f - air.ceiling))
+        }
+    }
+
+    /** Low over the grass, each one lighting up in its own rhythm. */
+    private fun drawFireflies(
+        scene: PaperScene,
+        strength: Float,
+    ) {
+        begin(fireflies ?: ParticleProgram(Shaders.FIREFLY_VERTEX).also { fireflies = it })
+        val program = requireNotNull(fireflies)
+        GLES20.glUniform4f(program.fall, twinkle, aspect, 0f, 0f)
+        setRegion(program, scene.atlas[SystemArt.GLINT])
+        val count = (38 * (aspect / 0.45f).coerceIn(1f, 2.4f)).toInt()
+        // A small bright body in a wide, faint glow.
+        GLES20.glUniform4f(program.shape, 0.0150f, 0.0150f, 0f, 0f)
+        GLES20.glUniform4f(program.color, 0.72f, 0.78f, 0.34f, 0.42f * strength)
+        drawQuads(0, count)
+        GLES20.glUniform4f(program.shape, 0.0036f, 0.0036f, 0f, 0f)
+        GLES20.glUniform4f(program.color, 1f, 0.97f, 0.68f, strength)
+        drawQuads(0, count)
     }
 
     private fun drawPaper(

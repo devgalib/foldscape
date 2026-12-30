@@ -7,6 +7,7 @@ import app.foldscape.core.astro.SpecialDays
 import app.foldscape.core.model.Festivity
 import app.foldscape.core.model.PaletteChoice
 import app.foldscape.core.model.PowerProfile
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherReport
@@ -308,8 +309,7 @@ class StageRenderer(
             // Painted in one colour, the scene is a stage set. Nothing outside changes its light.
             sky.aim(settings.copy(sky = SkyMode.DAY, weather = STUDIO_AIR), null, time, turned = false)
         } else {
-            // Fireworks need the dark. Whoever asks for them by hand gets it at any hour.
-            sky.aim(if (settings.festivity == Festivity.NEW_YEAR) settings.copy(sky = SkyMode.NIGHT) else settings, weather, time, turned)
+            sky.aim(setting(settings), weather, time, turned, catalog.theme(settings.themeId))
         }
         val day = celebrate(settings, time)
         renderer.display =
@@ -330,6 +330,22 @@ class StageRenderer(
         applied = settings
         updateClock(renderer, settings, time)
     }
+
+    /** Whoever asks for a sight by hand gets the hour and the weather that it needs. */
+    private fun setting(settings: WallpaperSettings): WallpaperSettings =
+        when {
+            settings.festivity == Festivity.NEW_YEAR || settings.rareMoment == RareMoment.AURORA || settings.rareMoment == RareMoment.FIREFLIES -> {
+                settings.copy(sky = SkyMode.NIGHT, weather = if (settings.festivity == Festivity.NEW_YEAR) settings.weather else CLEAR_AIR)
+            }
+
+            settings.rareMoment == RareMoment.RAINBOW -> {
+                settings.copy(sky = SkyMode.DAY, weather = AFTER_RAIN)
+            }
+
+            else -> {
+                settings
+            }
+        }
 
     private fun ensureScene(
         renderer: PaperRenderer,
@@ -511,6 +527,8 @@ class StageRenderer(
     private companion object {
         val STUDIO_AIR = WeatherSettings(clouds = 0.5f)
         const val TEAL = 0xFF2F7F86.toInt()
+        val CLEAR_AIR = WeatherSettings(clouds = 0.2f)
+        val AFTER_RAIN = WeatherSettings(clouds = 0.52f)
         const val PALE = 0.8f
 
         /** Seconds after the last touch from when a film alone sets the pace. */
