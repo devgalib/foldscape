@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import app.foldscape.core.model.Festivity
 import app.foldscape.core.model.PaletteChoice
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.engine.gl.OffscreenTarget
@@ -36,24 +37,24 @@ class ThemeSnapshots(
 
     /** A small portrait picture of a theme in daylight, for choosing between scenes. */
     suspend fun thumbnail(settings: WallpaperSettings): Bitmap {
-        val key = WallpaperSettings(themeId = settings.themeId, palette = settings.palette, sky = SkyMode.DAY, festivity = Festivity.NONE)
-        return picture(key) { load(key) ?: paint(key).also { store(key, it) } }
-    }
-
-    /**
-     * A picture of the colours, hour and weather in [settings].
-     *
-     * Variants of one scene share its artwork, so each costs only a frame.
-     */
-    suspend fun variant(settings: WallpaperSettings): Bitmap {
         val key =
             WallpaperSettings(
                 themeId = settings.themeId,
                 palette = settings.palette,
-                sky = settings.sky,
-                weather = settings.weather.copy(live = false),
-                festivity = if (settings.festivity == Festivity.CALENDAR) Festivity.NONE else settings.festivity,
+                sky = SkyMode.DAY,
+                festivity = Festivity.NONE,
+                rareMoment = RareMoment.NONE,
             )
+        return picture(key) { load(key) ?: paint(key).also { store(key, it) } }
+    }
+
+    /**
+     * A picture of the look in [settings].
+     *
+     * Variants of one scene share its artwork, so each costs only a frame.
+     */
+    suspend fun variant(settings: WallpaperSettings): Bitmap {
+        val key = lookOf(settings)
         // Half the memory, and paper grain hides the coarser colours.
         return picture(key) { paint(key).copy(Bitmap.Config.RGB_565, false) }
     }
@@ -152,9 +153,24 @@ class ThemeSnapshots(
                 .drawStill(width, height, seconds)
         }
 
-    private companion object {
-        const val WIDTH = 360
-        const val HEIGHT = 540
-        const val CACHE_BYTES = 24 * 1024 * 1024
+    companion object {
+        /** Only what can be seen in a small still picture. Two settings that look alike share one. */
+        fun lookOf(settings: WallpaperSettings): WallpaperSettings {
+            val own = "${settings.themeId}/"
+            return WallpaperSettings(
+                themeId = settings.themeId,
+                palette = settings.palette,
+                sky = settings.sky,
+                weather = settings.weather.copy(live = false),
+                festivity = if (settings.festivity == Festivity.CALENDAR) Festivity.NONE else settings.festivity,
+                rareMoment = if (settings.rareMoment == RareMoment.NATURE) RareMoment.NONE else settings.rareMoment,
+                controls = settings.controls.filterKeys { it.startsWith(own) },
+                colors = settings.colors.filterKeys { it.startsWith(own) },
+            )
+        }
+
+        private const val WIDTH = 360
+        private const val HEIGHT = 540
+        private const val CACHE_BYTES = 24 * 1024 * 1024
     }
 }

@@ -1,6 +1,7 @@
 package app.foldscape
 
 import android.app.Application
+import app.foldscape.data.settings.LooksRepository
 import app.foldscape.data.settings.SettingsRepository
 import app.foldscape.data.weather.DeviceLocation
 import app.foldscape.data.weather.WeatherRepository
@@ -14,6 +15,7 @@ class FoldscapeApp :
     override val stageGraph: StageGraph =
         object : StageGraph {
             override val settings by lazy { SettingsRepository(this@FoldscapeApp) }
+            override val looks by lazy { LooksRepository(this@FoldscapeApp) }
             override val weather by lazy { WeatherRepository(this@FoldscapeApp) }
             override val location by lazy { DeviceLocation(this@FoldscapeApp) }
             override val themes by lazy { ThemeCatalog(assets) }

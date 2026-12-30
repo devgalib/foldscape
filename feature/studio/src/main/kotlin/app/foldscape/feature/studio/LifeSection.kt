@@ -1,19 +1,20 @@
 package app.foldscape.feature.studio
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +22,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.foldscape.core.designsystem.FoldIcons
+import app.foldscape.core.designsystem.FoldSwitch
+import app.foldscape.core.designsystem.Heading
+import app.foldscape.core.designsystem.QuietButton
 import app.foldscape.core.designsystem.SliderRow
 import app.foldscape.core.designsystem.ToggleRow
 import app.foldscape.core.model.WallpaperSettings
@@ -46,6 +52,7 @@ internal fun LazyListScope.lifeSection(
     settings: WallpaperSettings,
     theme: ThemeManifest,
 ) {
+    item("intro") { Heading(stringResource(R.string.life_title), note = stringResource(R.string.life_note, theme.name)) }
     itemsIndexed(theme.actors, key = { _, actor -> "${theme.id}/${actor.id}" }) { index, actor ->
         ActorCard(
             actor = actor,
@@ -58,7 +65,7 @@ internal fun LazyListScope.lifeSection(
     }
     if (settings.controls.keys.any { it.startsWith("${theme.id}/") }) {
         item("reset") {
-            TextButton(onClick = { model.resetControls(theme) }) { Text(stringResource(R.string.life_reset, theme.name)) }
+            QuietButton(stringResource(R.string.life_reset, theme.name), { model.resetControls(theme) }, Modifier.fillMaxWidth(), FoldIcons.Reset)
         }
     }
 }
@@ -85,7 +92,7 @@ private fun ActorCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(actor.name, style = MaterialTheme.typography.titleMedium)
+                    Text(actor.name, style = MaterialTheme.typography.titleLarge)
                     Text(
                         if (shown) {
                             details
@@ -100,12 +107,17 @@ private fun ActorCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (switch != null) {
-                    Switch(
-                        checked = shown,
-                        onCheckedChange = { onChange(switch, if (it) 1f else 0f) },
-                        modifier = Modifier.semantics { contentDescription = actor.name },
+                if (details.isNotEmpty() && shown) {
+                    val turn by animateFloatAsState(if (open) 180f else 0f, label = "expand")
+                    Icon(
+                        FoldIcons.Expand,
+                        contentDescription = stringResource(if (open) R.string.less else R.string.more),
+                        modifier = Modifier.padding(horizontal = 12.dp).size(20.dp).rotate(turn),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (switch != null) {
+                    FoldSwitch(shown, { onChange(switch, if (it) 1f else 0f) }, Modifier.semantics { contentDescription = actor.name })
                 }
             }
             AnimatedVisibility(open && shown) {

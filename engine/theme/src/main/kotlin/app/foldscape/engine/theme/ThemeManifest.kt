@@ -301,7 +301,6 @@ enum class ControlId(
 
     @SerialName("size")
     SIZE("size"),
-
 }
 
 @Serializable

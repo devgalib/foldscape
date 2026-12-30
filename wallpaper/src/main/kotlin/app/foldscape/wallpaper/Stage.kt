@@ -101,6 +101,12 @@ class Stage(
         loop.requestFrame()
     }
 
+    /** Takes the paper clock out of the preview for a while, or brings it back. */
+    fun showClock(shown: Boolean) {
+        renderer.clockHidden = !shown
+        loop.requestFrame()
+    }
+
     /** The screen just came on. */
     fun onWake() {
         if (renderer.settings.motion.unfoldOnWake) renderer.unfold()

@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.foldscape.core.designsystem.Hairline
+import app.foldscape.core.designsystem.Heading
 import app.foldscape.core.designsystem.PaperCard
 import app.foldscape.core.designsystem.SliderRow
 import app.foldscape.core.designsystem.Swatch
@@ -63,10 +65,11 @@ internal fun LazyListScope.tintSection(
             val drawn by produceState<IntArray?>(null, film.file) { value = model.originalColors(film.file) }
             val originals = drawn
             Column {
-                Heading(stringResource(R.string.palette_title), stringResource(R.string.tint_note))
+                Heading(stringResource(R.string.tint_title), note = stringResource(R.string.tint_note))
                 if (originals != null) {
                     PaperCard {
-                        for (tint in film.tints) {
+                        for ((index, tint) in film.tints.withIndex()) {
+                            if (index > 0) Hairline()
                             TintRow(
                                 name = tint.name,
                                 original = tint.color?.let { originals[it] } ?: 0xCDBB9C,
@@ -90,7 +93,7 @@ private fun TintRow(
     onChoose: (Int?) -> Unit,
 ) = Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
     var mixing by rememberSaveable { mutableStateOf(chosen != null && Dye.entries.none { it.rgb == chosen }) }
-    Text(name, style = MaterialTheme.typography.bodyLarge)
+    Text(name, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
     Row(
         Modifier
             .bleed(18.dp)

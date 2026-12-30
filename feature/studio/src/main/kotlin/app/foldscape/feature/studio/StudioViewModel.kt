@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.foldscape.core.model.Look
 import app.foldscape.core.model.PaletteChoice
 import app.foldscape.core.model.Place
 import app.foldscape.core.model.WallpaperSettings
@@ -18,11 +19,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +68,9 @@ class StudioViewModel(
     val settings: StateFlow<WallpaperSettings?> = edited.asStateFlow()
     val search: StateFlow<PlaceSearch> = searchState.asStateFlow()
     val report = graph.weather.report
+
+    /** Kept under a name by the user, newest first. */
+    val looks: StateFlow<List<Look>> = graph.looks.looks.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch {
@@ -113,6 +119,30 @@ class StudioViewModel(
 
     /** A small picture of the look in [settings]. */
     suspend fun variant(settings: WallpaperSettings): Bitmap = snapshots.variant(settings)
+
+    /** What makes one picture of settings differ from another. */
+    fun lookOf(settings: WallpaperSettings): WallpaperSettings = ThemeSnapshots.lookOf(settings)
+
+    fun saveLook(
+        name: String,
+        settings: WallpaperSettings,
+    ) = viewModelScope.launch { graph.looks.add(Look.of(System.currentTimeMillis(), name, settings)) }
+
+    fun applyLook(look: Look) = edit(look::applyTo)
+
+    fun renameLook(
+        look: Look,
+        name: String,
+    ) = viewModelScope.launch { graph.looks.rename(look.id, name) }
+
+    /** @param regretted asks the user, who may want it back */
+    fun removeLook(
+        look: Look,
+        regretted: suspend () -> Boolean,
+    ) = viewModelScope.launch {
+        graph.looks.remove(look.id)
+        if (regretted()) graph.looks.add(look)
+    }
 
     override fun onCleared() = snapshots.close()
 

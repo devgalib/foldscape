@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -17,7 +16,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.foldscape.core.designsystem.Heading
 import app.foldscape.core.designsystem.PictureCard
+import app.foldscape.core.model.Festivity
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherSettings
@@ -25,6 +27,9 @@ import app.foldscape.core.model.WeatherSettings
 /** Pictures that compare colours are all taken at the same hour, in fair weather. */
 internal val PREVIEW_HOUR = SkyMode.DAY
 internal val PREVIEW_WEATHER = WeatherSettings(clouds = 0.35f)
+
+/** The same scene on a fair and ordinary day, as the common ground for pictures that differ in one thing. */
+internal fun WallpaperSettings.fair() = copy(weather = PREVIEW_WEATHER, festivity = Festivity.NONE, rareMoment = RareMoment.NONE)
 
 /**
  * Choices shown as pictures of the current scene.
@@ -43,17 +48,17 @@ internal fun <T : Enum<T>> PictureRow(
     onSelect: (T) -> Unit,
     note: String? = null,
 ) = Column {
-    Heading(title)
+    Heading(title, note = note)
     LazyRow(
-        modifier = Modifier.bleed(16.dp),
+        modifier = Modifier.bleed(MARGIN),
         state = rememberLazyListState((options.indexOf(selected) - 1).coerceAtLeast(0)),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = MARGIN),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(options, key = { it.name }) { option ->
             val settings = settingsFor(option)
             PictureCard(
-                picture = rememberPicture(settings.themeId, settings.palette, settings.sky, settings.weather, settings.festivity) { model.variant(settings) },
+                picture = rememberPicture(model.lookOf(settings)) { model.variant(settings) },
                 title = label(option),
                 selected = option == selected,
                 onClick = { onSelect(option) },
@@ -61,7 +66,6 @@ internal fun <T : Enum<T>> PictureRow(
             )
         }
     }
-    if (note != null) Note(note, Modifier.padding(top = 4.dp))
 }
 
 /** Loads a picture whenever one of [keys] changes, and keeps the old one until the new one is ready. */

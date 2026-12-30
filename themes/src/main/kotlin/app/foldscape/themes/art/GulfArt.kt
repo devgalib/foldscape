@@ -210,7 +210,18 @@ internal object GulfArt {
         print(tone = 0.05f, light = 0.56f) { box(-half - 1.5f, -height - 1.5f, half + 1.5f, -height + 2f) }
         print(tone = 0.05f, light = 0.55f) { box(-half - 1f, head - 1f, half + 1f, head + 1.4f) }
         // Mangrove poles stick out and carry the plasterer's ladder.
-        for (row in 0..1) for (x in floatArrayOf(-half - 4f, half)) print(tone = 0.9f, light = 0.40f) { box(x, head + 6f + row * 16f, x + 4f, head + 7.2f + row * 16f) }
+        for (row in 0..1) {
+            for (x in floatArrayOf(-half - 4f, half)) {
+                print(tone = 0.9f, light = 0.40f) {
+                    box(
+                        x,
+                        head + 6f + row * 16f,
+                        x + 4f,
+                        head + 7.2f + row * 16f,
+                    )
+                }
+            }
+        }
     }
 
     private fun house(

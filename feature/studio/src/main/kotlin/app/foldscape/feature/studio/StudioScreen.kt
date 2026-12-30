@@ -1,12 +1,20 @@
 package app.foldscape.feature.studio
 
-import android.widget.Toast
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -14,22 +22,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,36 +42,44 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.foldscape.core.designsystem.ChoiceRow
-import app.foldscape.core.model.WallpaperSettings
 import java.time.LocalDate
 
-/** Sections of the studio, in tab order. */
-internal enum class Section(
-    val title: Int,
-) {
-    SCENE(R.string.section_scene),
-    LIFE(R.string.section_life),
-    SKY(R.string.section_sky),
-    CLOCK(R.string.section_clock),
-    FEEL(R.string.section_feel),
+/** The three places in the app. */
+internal enum class Page {
+    /** Choosing a scene. The current one fills the screen above all others. */
+    GALLERY,
+
+    /** Changing it. The whole wallpaper stays in view as a small phone. */
+    EDITOR,
+
+    /** Taking a picture of it. */
+    PICTURE,
 }
 
-/** Position of the weather card in the sky section. */
-private const val WEATHER_ITEM = 2
+/** Share of the height that the open panel of the editor takes. */
+private const val PANEL_SHARE = 0.52f
 
 /**
- * The whole app: the living wallpaper on top, everything that shapes it below.
+ * The whole app: one living wallpaper, and what lies on top of it.
  *
  * On wide windows the two stand side by side instead.
  */
@@ -76,42 +89,12 @@ fun StudioScreen(model: StudioViewModel = viewModel()) {
     // What is on stage today. Edits still go to what the user has chosen.
     val today = LocalDate.now()
     val settings = remember(chosen, today) { chosen?.let { model.graph.themes.today(it, today) } }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val stageHeight = maxHeight * 0.44f
-            val wide = maxWidth >= 680.dp && maxWidth > maxHeight * 0.9f
-            if (wide) {
-                Row(Modifier.fillMaxSize()) {
-                    Stagefront(model, Modifier.weight(1f).fillMaxHeight())
-                    settings?.let {
-                        Panel(model, it, Modifier.width(400.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars))
-                    }
-                }
-            } else {
-                // The panel covers the preview while typing. Resizing the preview would repaint its artwork.
-                val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-                val top = if (typing) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() else stageHeight
-                Stagefront(model, Modifier.fillMaxWidth().height(stageHeight))
-                settings?.let {
-                    Panel(
-                        model,
-                        it,
-                        Modifier.fillMaxSize().padding(top = top).background(MaterialTheme.colorScheme.background),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The preview with the button that puts it on the home screen. */
-@Composable
-private fun Stagefront(
-    model: StudioViewModel,
-    modifier: Modifier,
-) = Box(modifier) {
+    val preview = rememberPreview(model.graph)
+    val messages = remember { SnackbarHostState() }
     val context = LocalContext.current
-    val unsupported = stringResource(R.string.wallpaper_unsupported)
+    var page by rememberSaveable { mutableStateOf(Page.GALLERY) }
+    var before by rememberSaveable { mutableStateOf(Page.GALLERY) }
+    var scrolled by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(false) }
     LifecycleStartEffect(model) {
         model.setVisible(true)
@@ -121,72 +104,144 @@ private fun Stagefront(
         active = WallpaperPicker.isActive(context)
         onPauseOrDispose { }
     }
-    LivePreview(model.graph, Modifier.fillMaxSize())
-    // Keeps the status bar readable above a bright sky.
+    BackHandler(page != Page.GALLERY) { page = if (page == Page.PICTURE) before else Page.GALLERY }
+
+    fun takePicture() {
+        before = page
+        page = Page.PICTURE
+    }
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth >= 680.dp && maxWidth > maxHeight * 0.9f
+            StatusBarIcons(onPicture = page == Page.PICTURE || (!wide && page == Page.GALLERY && !scrolled))
+            if (settings == null) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            } else if (wide) {
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        LivePreview(preview, covered = false, { 1f }, { 0f }, Modifier.fillMaxSize().stageGestures(preview))
+                        TopShade()
+                        if (page == Page.PICTURE) PictureMode(model, settings, preview, messages, onClose = { page = before })
+                    }
+                    Box(Modifier.width(420.dp).fillMaxHeight().background(MaterialTheme.colorScheme.background)) {
+                        if (page == Page.EDITOR) {
+                            WideEditor(model, settings, active, messages, onBack = { page = Page.GALLERY }, onPicture = ::takePicture)
+                        } else {
+                            Gallery(model, settings, active, preview, messages, wide = true, { page = Page.EDITOR }, ::takePicture, { scrolled = it })
+                        }
+                    }
+                }
+            } else {
+                val density = LocalDensity.current
+                val inset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                var open by rememberSaveable { mutableStateOf(true) }
+                val zoomed by animateFloatAsState(if (page == Page.EDITOR) 1f else 0f, tween(460, easing = FastOutSlowInEasing), label = "zoom")
+                val raised by animateFloatAsState(if (open) 1f else 0f, tween(320, easing = FastOutSlowInEasing), label = "panel")
+                val panel = maxHeight * PANEL_SHARE
+                val dock = DOCK_HEIGHT + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                // The small phone fills what the panel leaves free.
+                val room = with(density) { (maxHeight - dock - (panel - dock) * raised - inset - 30.dp).toPx() }
+                val full = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
+                val small = minOf(room / full.height, 0.86f)
+                val top = with(density) { (inset + 12.dp).toPx() } * zoomed
+                val scale = 1f + (small - 1f) * zoomed
+                LivePreview(preview, covered = page == Page.GALLERY && scrolled, { scale }, { top }, Modifier.fillMaxSize())
+                Wall(zoomed, scale, top, Modifier.fillMaxSize())
+                AnimatedContent(
+                    page,
+                    transitionSpec = {
+                        (fadeIn(tween(300, delayMillis = 120)) + slideInVertically(tween(420)) { if (targetState == Page.EDITOR) it / 5 else 0 })
+                            .togetherWith(fadeOut(tween(160)))
+                    },
+                    label = "page",
+                ) { shown ->
+                    when (shown) {
+                        Page.GALLERY -> {
+                            Gallery(model, settings, active, preview, messages, wide = false, { page = Page.EDITOR }, ::takePicture, { scrolled = it })
+                        }
+
+                        Page.EDITOR -> {
+                            Editor(
+                                model = model,
+                                settings = settings,
+                                active = active,
+                                messages = messages,
+                                preview = preview,
+                                previewSize = with(density) { (full * small).toDpSize() },
+                                panel = panel,
+                                raised = { raised },
+                                open = open,
+                                onOpen = { open = it },
+                                onBack = { page = Page.GALLERY },
+                                onPicture = ::takePicture,
+                            )
+                        }
+
+                        Page.PICTURE -> {
+                            PictureMode(model, settings, preview, messages, onClose = { page = before })
+                        }
+                    }
+                }
+            }
+            SnackbarHost(
+                messages,
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(
+                    bottom =
+                        if (page ==
+                            Page.EDITOR
+                        ) {
+                            DOCK_HEIGHT
+                        } else {
+                            0.dp
+                        },
+                ),
+            )
+        }
+    }
+}
+
+/** Everything around the small phone. At [amount] 0 there is no wall and the wallpaper fills the screen. */
+@Composable
+private fun Wall(
+    amount: Float,
+    scale: Float,
+    top: Float,
+    modifier: Modifier,
+) {
+    if (amount <= 0f) return
+    val wall = MaterialTheme.colorScheme.background
+    val rim = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16f)
+    val path = remember { Path() }
+    Canvas(modifier) {
+        val width = size.width * scale
+        val phone = Rect(Offset((size.width - width) / 2f, top), Size(width, size.height * scale))
+        val round = CornerRadius(20.dp.toPx() * amount)
+        path.reset()
+        path.fillType = PathFillType.EvenOdd
+        path.addRect(Rect(Offset.Zero, size))
+        path.addRoundRect(RoundRect(phone.deflate(0.5f), round))
+        drawPath(path, wall)
+        drawRoundRect(rim.copy(alpha = rim.alpha * amount), phone.topLeft, phone.size, round, Stroke(1.5.dp.toPx()))
+    }
+}
+
+/** Keeps the status bar readable above a bright sky. */
+@Composable
+internal fun TopShade() {
     val inset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(
         Modifier
             .fillMaxWidth()
-            .height(inset + 24.dp)
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.38f), Color.Transparent))),
+            .height(inset + 76.dp)
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent))),
     )
-    val place = Modifier.align(Alignment.BottomEnd).padding(horizontal = 16.dp, vertical = 6.dp)
-    if (active) {
-        Surface(place, shape = CircleShape, color = MaterialTheme.colorScheme.background.copy(alpha = 0.82f)) {
-            Text(
-                stringResource(R.string.wallpaper_active),
-                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-    } else {
-        Button(
-            onClick = {
-                if (!WallpaperPicker.open(context)) Toast.makeText(context, unsupported, Toast.LENGTH_LONG).show()
-            },
-            modifier = place,
-        ) { Text(stringResource(R.string.wallpaper_set)) }
-    }
 }
 
+/** Light icons on the wallpaper, and whatever suits the theme everywhere else. */
 @Composable
-private fun Panel(
-    model: StudioViewModel,
-    settings: WallpaperSettings,
-    modifier: Modifier,
-) = Column(modifier.imePadding()) {
-    var section by rememberSaveable { mutableStateOf(Section.SCENE) }
-    val list = rememberLazyListState()
-    LaunchedEffect(section) { list.scrollToItem(0) }
-    // Leaves room for search results between the field and the keyboard.
-    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val search by model.search.collectAsStateWithLifecycle()
-    LaunchedEffect(typing, search) {
-        if (typing && section == Section.SKY && search is PlaceSearch.Results) list.animateScrollToItem(WEATHER_ITEM)
-    }
-    val theme = remember(settings.themeId) { model.graph.themes.theme(settings.themeId) }
-    ChoiceRow(
-        // A studio backdrop has no sky, and a film keeps its own movement and frame rate.
-        options = Section.entries,
-        selected = section,
-        onSelect = { section = it },
-        label = { stringResource(it.title) },
-        modifier = Modifier.padding(top = 8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    LazyColumn(
-        state = list,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottom + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        when (section) {
-            Section.SCENE -> sceneSection(model, settings, theme)
-            Section.LIFE -> lifeSection(model, settings, theme)
-            Section.SKY -> skySection(model, settings, theme)
-            Section.CLOCK -> clockSection(model, settings)
-            Section.FEEL -> feelSection(model, settings)
-        }
-    }
+private fun StatusBarIcons(onPicture: Boolean) {
+    val view = LocalView.current
+    val activity = LocalContext.current as? Activity ?: return
+    val dark = !onPicture && !isSystemInDarkTheme()
+    SideEffect { WindowCompat.getInsetsController(activity.window, view).isAppearanceLightStatusBars = dark }
 }

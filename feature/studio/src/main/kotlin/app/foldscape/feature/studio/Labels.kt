@@ -4,6 +4,7 @@ import app.foldscape.core.model.ClockStyle
 import app.foldscape.core.model.Festivity
 import app.foldscape.core.model.PaletteChoice
 import app.foldscape.core.model.PowerProfile
+import app.foldscape.core.model.RareMoment
 import app.foldscape.core.model.SkyMode
 import app.foldscape.core.model.WeatherMood
 import app.foldscape.engine.theme.ThemeCollection
@@ -104,4 +105,23 @@ internal val PowerProfile.detail: Int
             PowerProfile.SAVER -> R.string.power_saver_note
             PowerProfile.BALANCED -> R.string.power_balanced_note
             PowerProfile.SMOOTH -> R.string.power_smooth_note
+        }
+
+internal val RareMoment.title: Int
+    get() =
+        when (this) {
+            RareMoment.NATURE -> R.string.rare_nature
+            RareMoment.RAINBOW -> R.string.rare_rainbow
+            RareMoment.AURORA -> R.string.rare_aurora
+            RareMoment.FIREFLIES -> R.string.rare_fireflies
+            RareMoment.NONE -> R.string.rare_none
+        }
+
+internal val RareMoment.detail: Int
+    get() =
+        when (this) {
+            RareMoment.NATURE -> R.string.rare_nature_note
+            RareMoment.RAINBOW -> R.string.rare_rainbow_note
+            RareMoment.AURORA, RareMoment.FIREFLIES -> R.string.rare_night_note
+            RareMoment.NONE -> R.string.rare_none_note
         }

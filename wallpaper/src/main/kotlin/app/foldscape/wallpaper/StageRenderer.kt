@@ -13,9 +13,9 @@ import app.foldscape.core.model.WallpaperSettings
 import app.foldscape.core.model.WeatherReport
 import app.foldscape.core.model.WeatherSettings
 import app.foldscape.engine.core.Activity
-import app.foldscape.engine.core.Oklch
 import app.foldscape.engine.core.FrameBudget
 import app.foldscape.engine.core.FramePolicy
+import app.foldscape.engine.core.Oklch
 import app.foldscape.engine.core.approach
 import app.foldscape.engine.gl.FrameRenderer
 import app.foldscape.engine.gl.GlTexture
@@ -59,6 +59,10 @@ class StageRenderer(
     /** How much of the launcher's main page is in view, 0..1. */
     @Volatile
     var mainPage = 1f
+
+    /** Leaves the clock out, for pictures that will get another one on top. */
+    @Volatile
+    var clockHidden = false
 
     /** How far the phone leans to one side, in -1..1. */
     @Volatile
@@ -391,7 +395,10 @@ class StageRenderer(
     /** The one colour that the user wants the whole scene in, if any. */
     private fun sceneryColor(settings: WallpaperSettings): Int? =
         catalog.theme(settings.themeId).actors.firstNotNullOfOrNull { actor ->
-            actor.film?.tints?.firstOrNull { it.color == null }?.let { chosen(settings, actor.id, it.id) }
+            actor.film
+                ?.tints
+                ?.firstOrNull { it.color == null }
+                ?.let { chosen(settings, actor.id, it.id) }
         }
 
     private fun ensurePalette(
@@ -485,7 +492,12 @@ class StageRenderer(
     }
 
     /** The clock belongs to the main page. On all others it would lie under the icons. */
-    private fun clockTarget(settings: WallpaperSettings): Float = if (settings.clock.mainPageOnly && !conditions.locked) mainPage else 1f
+    private fun clockTarget(settings: WallpaperSettings): Float =
+        when {
+            clockHidden -> 0f
+            settings.clock.mainPageOnly && !conditions.locked -> mainPage
+            else -> 1f
+        }
 
     private fun activityOf(settings: WallpaperSettings): Activity {
         val scrolling = abs(scrolled - scroll * settings.motion.parallax * SCROLL_REACH) > 0.0006f || abs(frame.clock - clockTarget(settings)) > 0.004f
