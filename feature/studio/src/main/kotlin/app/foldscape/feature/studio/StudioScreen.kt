@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,9 +26,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -129,9 +133,16 @@ fun StudioScreen(model: StudioViewModel = viewModel()) {
                         TopShade()
                         if (page == Page.PICTURE) PictureMode(model, settings, preview, messages, onClose = { page = before })
                     }
-                    Box(Modifier.width(420.dp).fillMaxHeight().background(MaterialTheme.colorScheme.background)) {
+                    Box(
+                        Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            // The navigation bar and the camera stand at the side here.
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                            .width(400.dp)
+                            .fillMaxHeight(),
+                    ) {
                         if (page == Page.EDITOR) {
-                            WideEditor(model, settings, active, messages, onBack = { page = Page.GALLERY }, onPicture = ::takePicture)
+                            WideEditor(model, settings, messages, onBack = { page = Page.GALLERY }, onPicture = ::takePicture)
                         } else {
                             Gallery(model, settings, active, preview, messages, wide = true, { page = Page.EDITOR }, ::takePicture, { scrolled = it })
                         }
@@ -150,8 +161,24 @@ fun StudioScreen(model: StudioViewModel = viewModel()) {
                 val full = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
                 val small = minOf(room / full.height, 0.86f)
                 // Figures stand at the bottom, where the buttons of the gallery are. The sky can spare what they need.
-                val figures = remember(settings.themeId) { model.graph.themes.theme(settings.themeId).actors.any { it.film != null } }
-                val lift by animateFloatAsState(if (page == Page.GALLERY && figures) FIGURE_LIFT else 0f, tween(460, easing = FastOutSlowInEasing), label = "lift")
+                val figures =
+                    remember(settings.themeId) {
+                        model.graph.themes
+                            .theme(settings.themeId)
+                            .actors
+                            .any { it.film != null }
+                    }
+                val lift by animateFloatAsState(
+                    if (page == Page.GALLERY &&
+                        figures
+                    ) {
+                        FIGURE_LIFT
+                    } else {
+                        0f
+                    },
+                    tween(460, easing = FastOutSlowInEasing),
+                    label = "lift",
+                )
                 val top = with(density) { (inset + 12.dp).toPx() } * zoomed - lift * full.height
                 // The name of the scene takes the place of the clock.
                 LaunchedEffect(page) { if (page != Page.PICTURE) preview.stage.showClock(page == Page.EDITOR) }

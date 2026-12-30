@@ -163,7 +163,6 @@ internal fun Editor(
 internal fun WideEditor(
     model: StudioViewModel,
     settings: WallpaperSettings,
-    active: Boolean,
     messages: SnackbarHostState,
     onBack: () -> Unit,
     onPicture: () -> Unit,
@@ -179,7 +178,6 @@ internal fun WideEditor(
         Text(theme.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         SaveActions(model, settings, theme, messages, onPicture)
     }
-    if (!active) SetButton(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     Settings(model, settings, theme, section, Modifier.weight(1f))
     Dock(section, { section = it }, Modifier.padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()))
 }
