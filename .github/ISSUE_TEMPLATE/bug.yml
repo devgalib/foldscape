@@ -1,0 +1,39 @@
+name: Something is wrong
+description: A crash, a drawing fault, high battery use or a setting that does nothing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A screenshot or a short recording helps a lot. Check first that it shows nothing private.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Choose Lantern Bay
+        2. Set the sky to night
+        3. ...
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: scene
+    attributes:
+      label: Scene and Foldscape version
+      placeholder: Lantern Bay, 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: If you can, the output of `adb logcat -d -s RenderLoop AndroidRuntime`
+      render: text

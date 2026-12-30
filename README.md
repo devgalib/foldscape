@@ -1,5 +1,8 @@
 # Foldscape
 
+[![CI](https://github.com/devgalib/foldscape/actions/workflows/ci.yml/badge.svg)](https://github.com/devgalib/foldscape/actions/workflows/ci.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
+
 A living landscape cut from paper, for your Android home screen.
 
 ![Lauterbrunnen in summer, Chureito in snow, Oia at night, the Taj Mahal at dawn, Willow Valley in the monsoon and The Invitation](docs/images/scenes.webp)
@@ -90,7 +93,9 @@ build-logic         Gradle convention plugins
 
 - [Architecture](docs/ARCHITECTURE.md): how a JSON file becomes a moving picture.
 - [Making a scene](docs/THEMES.md): the format, with an example.
-- [Contributing](CONTRIBUTING.md)
+- [Making a release](docs/RELEASING.md)
+- [Contributing](CONTRIBUTING.md) and [how we treat each other](CODE_OF_CONDUCT.md)
+- [Reporting a security problem](SECURITY.md)
 
 ## Privacy
 
