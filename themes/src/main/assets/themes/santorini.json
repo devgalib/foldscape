@@ -1,0 +1,604 @@
+{
+  "schema": 1,
+  "id": "santorini",
+  "name": "Oia",
+  "tagline": "Blue domes above the sea",
+  "palette": "santorini",
+  "collection": "places",
+  "place": {"name": "Oia, Santorini", "country": "Greece", "latitude": 36.461, "longitude": 25.376},
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.005,
+      "haze": 0.1,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.14, "y": 0.8, "scale": 0.9},
+        {"type": "prop", "art": "cloud_a", "x": 0.52, "y": 0.875, "scale": 0.8},
+        {"type": "prop", "art": "cloud_b", "x": 0.8, "y": 0.77},
+        {"type": "prop", "art": "cloud_c", "x": 1.12, "y": 0.9, "scale": 0.8},
+        {"type": "prop", "art": "cloud_a", "x": 1.5, "y": 0.79, "scale": 0.9}
+      ]
+    },
+    {
+      "id": "islands_far",
+      "depth": 0.06,
+      "period": 1.9,
+      "haze": 0.42,
+      "items": [{"type": "ridge", "shape": "jagged", "base": 0.548, "height": 0.018, "ink": "RANGE_FAR", "fill": "MIST", "waves": 7, "seed": 8}]
+    },
+    {
+      "id": "sea_far",
+      "depth": 0.1,
+      "period": 1.6,
+      "haze": 0.12,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.535, "height": 0, "ink": "WATER_1", "fill": "WATER_2", "swell": 0.0006}]
+    },
+    {
+      "id": "volcano",
+      "depth": 0.15,
+      "period": 1.9,
+      "haze": 0.16,
+      "items": [
+        {"type": "prop", "art": "caldera_b", "x": 0.12, "y": 0.512, "scale": 0.36},
+        {"type": "prop", "art": "caldera_a", "x": 0.78, "y": 0.51, "scale": 0.42},
+        {"type": "prop", "art": "caldera_b", "x": 1.45, "y": 0.512, "scale": 0.4},
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.508,
+          "height": 0.0012,
+          "ink": "WATER_2",
+          "fill": "WATER_2",
+          "waves": 7,
+          "seed": 3,
+          "swell": 0.0012
+        }
+      ]
+    },
+    {
+      "id": "sea_near",
+      "depth": 0.22,
+      "period": 1.5,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.47,
+          "height": 0.0018,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 9,
+          "seed": 2,
+          "swell": 0.0016
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.432,
+          "height": 0.0022,
+          "ink": "WATER_3",
+          "fill": "WATER_3",
+          "waves": 7,
+          "seed": 5,
+          "swell": 0.002
+        }
+      ]
+    },
+    {
+      "id": "upper_village",
+      "depth": 0.36,
+      "period": 1.8,
+      "haze": 0.03,
+      "items": [
+        {"type": "prop", "art": "caldera_a", "x": 0.42, "y": 0.36, "scale": 1.0},
+        {"type": "prop", "art": "caldera_b", "x": 0.0, "y": 0.35, "scale": 0.8, "flip": true},
+        {"type": "prop", "art": "caldera_a", "x": 1.0, "y": 0.35, "scale": 0.95, "flip": true},
+        {"type": "prop", "art": "caldera_b", "x": 1.42, "y": 0.36, "scale": 1.0},
+        {"type": "prop", "art": "oia_mill", "x": 0.445, "y": 0.505, "scale": 0.7},
+        {"type": "prop", "art": "oia_mill", "x": 1.4, "y": 0.505, "scale": 0.7},
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 5,
+          "seed": 3,
+          "to": 0.495,
+          "from": 0.345,
+          "y": 0.482,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 8,
+          "seed": 4,
+          "to": 0.535,
+          "from": 0.305,
+          "y": 0.463,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 10,
+          "seed": 5,
+          "to": 0.57,
+          "from": 0.27,
+          "y": 0.445,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 12,
+          "seed": 6,
+          "to": 0.605,
+          "from": 0.235,
+          "y": 0.427,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 14,
+          "seed": 7,
+          "to": 0.635,
+          "from": 0.205,
+          "y": 0.409,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 5,
+          "seed": 31,
+          "to": 1.075,
+          "from": 0.925,
+          "y": 0.482,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 8,
+          "seed": 32,
+          "to": 1.115,
+          "from": 0.885,
+          "y": 0.463,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 10,
+          "seed": 33,
+          "to": 1.15,
+          "from": 0.85,
+          "y": 0.445,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 12,
+          "seed": 34,
+          "to": 1.185,
+          "from": 0.815,
+          "y": 0.427,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 14,
+          "seed": 35,
+          "to": 1.215,
+          "from": 0.785,
+          "y": 0.409,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 5,
+          "seed": 57,
+          "to": 1.4949999999999999,
+          "from": 1.345,
+          "y": 0.482,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 8,
+          "seed": 58,
+          "to": 1.535,
+          "from": 1.305,
+          "y": 0.463,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 10,
+          "seed": 59,
+          "to": 1.5699999999999998,
+          "from": 1.27,
+          "y": 0.445,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 12,
+          "seed": 60,
+          "to": 1.605,
+          "from": 1.2349999999999999,
+          "y": 0.427,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 14,
+          "seed": 61,
+          "to": 1.635,
+          "from": 1.2049999999999998,
+          "y": 0.409,
+          "sink": 0,
+          "spread": 0.007,
+          "jitter": 0.2,
+          "minScale": 0.5,
+          "maxScale": 0.66
+        },
+        {
+          "type": "scatter",
+          "art": ["bougain_b"],
+          "count": 3,
+          "seed": 5,
+          "to": 0.56,
+          "from": 0.27999999999999997,
+          "y": 0.44,
+          "sink": 0,
+          "spread": 0.03,
+          "minScale": 0.3,
+          "maxScale": 0.45
+        },
+        {
+          "type": "scatter",
+          "art": ["bougain_b"],
+          "count": 3,
+          "seed": 6,
+          "to": 1.1400000000000001,
+          "from": 0.86,
+          "y": 0.44,
+          "sink": 0,
+          "spread": 0.03,
+          "minScale": 0.3,
+          "maxScale": 0.45
+        },
+        {
+          "type": "scatter",
+          "art": ["bougain_b"],
+          "count": 3,
+          "seed": 7,
+          "to": 1.56,
+          "from": 1.2799999999999998,
+          "y": 0.44,
+          "sink": 0,
+          "spread": 0.03,
+          "minScale": 0.3,
+          "maxScale": 0.45
+        }
+      ]
+    },
+    {
+      "id": "middle_village",
+      "depth": 0.5,
+      "period": 1.75,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 30,
+          "seed": 5,
+          "to": 1.75,
+          "sink": 0.004,
+          "jitter": 0.18,
+          "minScale": 0.7,
+          "maxScale": 0.86,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.388, "height": 0.012, "ink": "HILL_1", "fill": "HILL_2", "waves": 2, "seed": 9},
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 25,
+          "seed": 23,
+          "to": 1.75,
+          "sink": 0.012,
+          "spread": 0.006,
+          "jitter": 0.2,
+          "minScale": 0.78,
+          "maxScale": 0.92
+        },
+        {
+          "type": "scatter",
+          "art": ["bougain_b", "shrub_b", "olive", "bougain_b"],
+          "count": 24,
+          "seed": 4,
+          "to": 1.75,
+          "sink": 0.03,
+          "spread": 0.012,
+          "minScale": 0.4,
+          "maxScale": 0.6
+        }
+      ]
+    },
+    {
+      "id": "church_terrace",
+      "depth": 0.64,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["oia_a", "oia_b", "oia_c", "oia_d"],
+          "count": 19,
+          "seed": 71,
+          "to": 1.7,
+          "sink": 0.0,
+          "jitter": 0.16,
+          "minScale": 0.98,
+          "maxScale": 1.12,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.312, "height": 0.007, "ink": "WALL", "fill": "ROAD", "waves": 2, "seed": 12},
+        {"type": "prop", "art": "oia_c", "x": 0.05, "sink": 0.004, "scale": 1.05},
+        {"type": "prop", "art": "oia_church", "x": 0.29, "sink": 0.004, "scale": 1.12},
+        {"type": "prop", "art": "oia_b", "x": 0.465, "sink": 0.008, "scale": 1.1},
+        {"type": "prop", "art": "oia_a", "x": 0.62, "sink": 0.006, "scale": 1.1},
+        {"type": "prop", "art": "oia_mill", "x": 0.8, "sink": 0.004, "scale": 1.2},
+        {"type": "prop", "art": "oia_d", "x": 0.93, "sink": 0.006, "scale": 1.1},
+        {"type": "prop", "art": "oia_church", "x": 1.17, "sink": 0.004, "scale": 1.1, "flip": true},
+        {"type": "prop", "art": "oia_c", "x": 1.38, "sink": 0.006, "scale": 1.1},
+        {"type": "prop", "art": "oia_b", "x": 1.52, "sink": 0.006, "scale": 1.1},
+        {"type": "prop", "art": "bougain_a", "x": 0.13, "sink": 0.018, "scale": 0.86},
+        {"type": "prop", "art": "bougain_b", "x": 0.4, "sink": 0.016, "scale": 0.8},
+        {"type": "prop", "art": "olive", "x": 0.545, "sink": 0.018, "scale": 0.8, "sway": 0.08},
+        {"type": "prop", "art": "bougain_a", "x": 0.71, "sink": 0.016, "scale": 0.84},
+        {"type": "prop", "art": "olive", "x": 1.02, "sink": 0.018, "scale": 0.86, "sway": 0.08},
+        {"type": "prop", "art": "bougain_a", "x": 1.3, "sink": 0.016, "scale": 0.86},
+        {"type": "prop", "art": "bougain_b", "x": 1.6, "sink": 0.016, "scale": 0.9}
+      ]
+    },
+    {
+      "id": "lane",
+      "depth": 0.8,
+      "period": 1.7,
+      "items": [
+        {"type": "scatter", "art": ["oia_parapet"], "count": 17, "seed": 2, "to": 1.7, "y": 0.262, "jitter": 0, "minScale": 1, "maxScale": 1},
+        {"type": "ridge", "shape": "flat", "base": 0.258, "height": 0, "ink": "ROAD", "fill": "WALL"}
+      ]
+    },
+    {
+      "id": "verge",
+      "depth": 1.0,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["bougain_a", "olive", "bougain_b", "bougain_a", "agave"],
+          "count": 26,
+          "seed": 17,
+          "to": 1.6,
+          "sink": 0.012,
+          "minScale": 0.8,
+          "maxScale": 1.15,
+          "sway": 0.08,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.15, "height": 0.008, "ink": "ROAD", "fill": "HILL_1", "waves": 2, "seed": 17},
+        {"type": "prop", "art": "oia_pot", "x": 0.08, "sink": 0.016, "scale": 1.15},
+        {"type": "prop", "art": "oia_pot", "x": 0.36, "sink": 0.018, "scale": 1.3},
+        {"type": "prop", "art": "oia_pot", "x": 0.74, "sink": 0.016, "scale": 1.2},
+        {"type": "prop", "art": "oia_pot", "x": 1.12, "sink": 0.018, "scale": 1.25},
+        {"type": "prop", "art": "oia_pot", "x": 1.42, "sink": 0.016, "scale": 1.2},
+        {
+          "type": "scatter",
+          "art": ["agave", "bougain_a", "grass_a", "bougain_b"],
+          "count": 30,
+          "seed": 29,
+          "to": 1.6,
+          "sink": 0.01,
+          "minScale": 0.8,
+          "maxScale": 1.1,
+          "sway": 0.08,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.072, "height": 0.008, "ink": "HILL_3", "fill": "GROUND", "waves": 2, "seed": 21}
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "mill_sails",
+      "name": "Windmill",
+      "behavior": "rotor",
+      "layer": "upper_village",
+      "art": ["oia_sails"],
+      "y": 0.558,
+      "x": 0.432,
+      "scale": 0.72,
+      "seed": 2,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show sails", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3}
+      ]
+    },
+    {
+      "id": "big_mill",
+      "name": "Lower windmill",
+      "behavior": "rotor",
+      "layer": "church_terrace",
+      "art": ["oia_sails"],
+      "y": 0.402,
+      "x": 0.782,
+      "scale": 1.2,
+      "seed": 4,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show sails", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3}
+      ]
+    },
+    {
+      "id": "sails",
+      "name": "Sailing boats",
+      "behavior": "boat",
+      "layer": "sea_far",
+      "art": ["sloop"],
+      "y": 0.52,
+      "spread": 0.01,
+      "scale": 0.32,
+      "pace": 0.005,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 3, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "caiques",
+      "name": "Fishing boats",
+      "behavior": "boat",
+      "layer": "sea_near",
+      "art": ["caique", "sloop"],
+      "y": 0.438,
+      "spread": 0.022,
+      "scale": 0.6,
+      "pace": -0.008,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "donkeys",
+      "name": "Donkeys",
+      "behavior": "walker",
+      "layer": "lane",
+      "art": ["donkey"],
+      "y": 0.212,
+      "oneWay": true,
+      "spread": 0.012,
+      "scale": 0.95,
+      "pace": 0.014,
+      "seed": 9,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "walkers",
+      "name": "People",
+      "behavior": "walker",
+      "layer": "lane",
+      "art": ["walker_d", "walker_a", "walker_c", "walker_b"],
+      "y": 0.198,
+      "inks": ["ACCENT_1", "ACCENT_3", "WALL", "ACCENT_2"],
+      "spread": 0.022,
+      "pace": 0.016,
+      "seed": 6,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 4, "min": 1, "max": 12},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "gulls",
+      "name": "Gulls",
+      "behavior": "flock",
+      "layer": "sea_far",
+      "art": ["bird"],
+      "y": 0.7,
+      "inks": ["CLOUD"],
+      "spread": 0.03,
+      "scale": 0.5,
+      "pace": 0.03,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.6, "max": 1.6}
+      ]
+    }
+  ]
+}

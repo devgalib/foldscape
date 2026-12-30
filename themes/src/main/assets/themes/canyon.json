@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "id": "canyon",
+  "name": "Ember Canyon",
+  "tagline": "Balloons above an old railway",
+  "palette": "canyon",
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.004,
+      "haze": 0.16,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.24, "y": 0.88, "scale": 0.8},
+        {"type": "prop", "art": "cloud_c", "x": 0.85, "y": 0.82, "scale": 0.7},
+        {"type": "prop", "art": "cloud_b", "x": 1.25, "y": 0.9},
+        {"type": "prop", "art": "cloud_c", "x": 1.62, "y": 0.8}
+      ]
+    },
+    {
+      "id": "far_mesas",
+      "depth": 0.07,
+      "period": 1.9,
+      "haze": 0.58,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "mesa",
+          "base": 0.605,
+          "height": 0.034,
+          "ink": "RANGE_FAR",
+          "fill": "MIST",
+          "waves": 6,
+          "seed": 7
+        }
+      ]
+    },
+    {
+      "id": "buttes_far",
+      "depth": 0.11,
+      "period": 1.8,
+      "haze": 0.38,
+      "items": [
+        {"type": "prop", "art": "butte_c", "x": 0.4, "y": 0.572, "scale": 0.62},
+        {"type": "prop", "art": "butte_b", "x": 0.58, "y": 0.572, "scale": 0.6},
+        {"type": "prop", "art": "butte_a", "x": 1.02, "y": 0.572, "scale": 0.6},
+        {"type": "prop", "art": "butte_b", "x": 1.3, "y": 0.57, "scale": 0.55, "flip": true},
+        {"type": "prop", "art": "butte_c", "x": 1.62, "y": 0.57, "scale": 0.6},
+        {"type": "ridge", "shape": "hills", "base": 0.584, "height": 0.008, "ink": "RANGE", "fill": "MIST", "waves": 3, "seed": 13}
+      ]
+    },
+    {
+      "id": "buttes",
+      "depth": 0.17,
+      "period": 1.7,
+      "haze": 0.16,
+      "items": [
+        {"type": "prop", "art": "butte_a", "x": 0.075, "y": 0.548, "scale": 1.04},
+        {"type": "prop", "art": "butte_b", "x": 0.325, "y": 0.548, "scale": 1.0},
+        {"type": "prop", "art": "butte_c", "x": 0.66, "y": 0.546, "scale": 0.95},
+        {"type": "prop", "art": "butte_b", "x": 0.93, "y": 0.546, "scale": 1.1, "flip": true},
+        {"type": "prop", "art": "butte_a", "x": 1.2, "y": 0.546, "scale": 0.92, "flip": true},
+        {"type": "prop", "art": "butte_c", "x": 1.52, "y": 0.546, "scale": 0.9},
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.56,
+          "height": 0.012,
+          "ink": "RANGE_SHADE",
+          "fill": "RANGE_FAR",
+          "waves": 2,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "id": "far_dunes",
+      "clockBehind": true,
+      "depth": 0.26,
+      "period": 1.8,
+      "haze": 0.09,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.52,
+          "height": 0.016,
+          "ink": "HILL_1",
+          "fill": "HILL_2",
+          "waves": 2,
+          "seed": 16
+        },
+        {
+          "type": "scatter",
+          "art": ["saguaro"],
+          "count": 16,
+          "seed": 9,
+          "to": 1.8,
+          "sink": 0.012,
+          "spread": 0.016,
+          "minScale": 0.18,
+          "maxScale": 0.32
+        },
+        {
+          "type": "scatter",
+          "art": ["shrub_b"],
+          "count": 38,
+          "seed": 19,
+          "to": 1.8,
+          "sink": 0.012,
+          "spread": 0.026,
+          "minScale": 0.2,
+          "maxScale": 0.36,
+          "inks": ["LEAF_1", "LEAF_2"]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "depth": 0.38,
+      "period": 2.0,
+      "items": [
+        {"type": "prop", "art": "viaduct", "x": 0.2, "y": 0.466},
+        {"type": "prop", "art": "viaduct", "x": 0.6, "y": 0.466},
+        {"type": "prop", "art": "viaduct", "x": 1.0, "y": 0.466},
+        {"type": "prop", "art": "viaduct", "x": 1.4, "y": 0.466},
+        {"type": "prop", "art": "viaduct", "x": 1.8, "y": 0.466}
+      ]
+    },
+    {
+      "id": "dunes",
+      "depth": 0.48,
+      "period": 1.7,
+      "items": [
+        {"type": "ridge", "shape": "hills", "base": 0.384, "height": 0.02, "ink": "HILL_2", "fill": "HILL_3", "waves": 2, "seed": 5},
+        {"type": "prop", "art": "saguaro", "x": 0.09, "sink": 0.014, "scale": 0.66},
+        {"type": "prop", "art": "saguaro", "x": 0.375, "sink": 0.02, "scale": 0.54, "flip": true},
+        {"type": "prop", "art": "saguaro", "x": 0.8, "sink": 0.014, "scale": 0.7},
+        {"type": "prop", "art": "saguaro", "x": 1.3, "sink": 0.016, "scale": 0.6, "flip": true},
+        {
+          "type": "scatter",
+          "art": ["boulder_a", "boulder_b"],
+          "count": 14,
+          "seed": 4,
+          "to": 1.7,
+          "sink": 0.022,
+          "spread": 0.02,
+          "minScale": 0.4,
+          "maxScale": 0.7,
+          "inks": ["HILL_3", "HILL_4"]
+        },
+        {
+          "type": "scatter",
+          "art": ["agave", "shrub_b", "grass_b"],
+          "count": 40,
+          "seed": 12,
+          "to": 1.7,
+          "sink": 0.02,
+          "spread": 0.034,
+          "minScale": 0.4,
+          "maxScale": 0.62,
+          "sway": 0.04,
+          "inks": ["LEAF_1", "LEAF_2"]
+        }
+      ]
+    },
+    {
+      "id": "trail",
+      "depth": 0.64,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.304,
+          "height": 0.005,
+          "ink": "HILL_3",
+          "fill": "HILL_4",
+          "waves": 2,
+          "seed": 10
+        },
+        {
+          "type": "scatter",
+          "art": ["grass_b", "shrub_b"],
+          "count": 24,
+          "seed": 33,
+          "to": 1.6,
+          "sink": 0.004,
+          "minScale": 0.4,
+          "maxScale": 0.6,
+          "sway": 0.05,
+          "inks": ["LEAF_1", "LEAF_2"]
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "depth": 0.84,
+      "period": 1.8,
+      "items": [
+        {"type": "ridge", "shape": "flat", "base": 0.24, "height": 0, "ink": "ROAD", "fill": "DARK"},
+        {
+          "type": "scatter",
+          "art": ["road_dash"],
+          "count": 24,
+          "seed": 2,
+          "to": 1.8,
+          "y": 0.194,
+          "jitter": 0,
+          "minScale": 1,
+          "maxScale": 1
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "depth": 1.0,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["agave", "grass_b", "shrub_b"],
+          "count": 57,
+          "seed": 15,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.72,
+          "maxScale": 1.05,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_2", "PINE"],
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.146,
+          "height": 0.007,
+          "ink": "HILL_4",
+          "fill": "HILL_4",
+          "waves": 3,
+          "seed": 15
+        },
+        {"type": "prop", "art": "saguaro", "x": 0.4, "sink": 0.014, "scale": 1.12},
+        {"type": "prop", "art": "saguaro", "x": 1.05, "sink": 0.014, "scale": 1.2, "flip": true},
+        {
+          "type": "scatter",
+          "art": ["boulder_a", "boulder_b"],
+          "count": 9,
+          "seed": 21,
+          "to": 1.6,
+          "sink": 0.018,
+          "minScale": 0.8,
+          "maxScale": 1.3,
+          "behind": true,
+          "inks": ["HILL_3", "HILL_4"]
+        },
+        {
+          "type": "scatter",
+          "art": ["agave", "grass_b", "shrub_b"],
+          "count": 50,
+          "seed": 22,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.82,
+          "maxScale": 1.17,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_2", "PINE"],
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.098,
+          "height": 0.009,
+          "ink": "HILL_4",
+          "fill": "GROUND",
+          "waves": 2,
+          "seed": 16
+        },
+        {
+          "type": "scatter",
+          "art": ["agave", "grass_b", "shrub_b"],
+          "count": 42,
+          "seed": 29,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.92,
+          "maxScale": 1.29,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_2", "PINE"],
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.05,
+          "height": 0.011,
+          "ink": "GROUND",
+          "fill": "GROUND",
+          "waves": 2,
+          "seed": 17
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "balloons",
+      "name": "Hot-air balloons",
+      "behavior": "floater",
+      "layer": "buttes",
+      "art": ["balloon_a", "balloon_b"],
+      "y": 0.665,
+      "inks": ["ACCENT_1", "ACCENT_3", "HILL_3"],
+      "spread": 0.14,
+      "scale": 0.74,
+      "pace": 0.005,
+      "seed": 6,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 3, "min": 1, "max": 7},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "train",
+      "name": "Steam train",
+      "behavior": "train",
+      "layer": "bridge",
+      "art": ["locomotive", "carriage", "smoke"],
+      "y": 0.4695,
+      "inks": ["ACCENT_1"],
+      "scale": 0.8,
+      "pace": 0.045,
+      "seed": 1,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "Carriages", "default": 3, "min": 1, "max": 8},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.8, "max": 1.3}
+      ]
+    },
+    {
+      "id": "caravan",
+      "name": "Camel caravan",
+      "behavior": "walker",
+      "layer": "trail",
+      "art": ["camel"],
+      "y": 0.274,
+      "inks": ["WOOD", "HILL_1", "TRUNK"],
+      "spread": 0.01,
+      "scale": 0.72,
+      "pace": 0.011,
+      "oneWay": true,
+      "seed": 15,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 4, "min": 1, "max": 10},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "hikers",
+      "name": "Hikers",
+      "behavior": "walker",
+      "layer": "trail",
+      "art": ["walker_c", "walker_a"],
+      "y": 0.262,
+      "inks": ["ACCENT_3", "ACCENT_1"],
+      "spread": 0.008,
+      "scale": 0.92,
+      "pace": 0.016,
+      "seed": 9,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 8},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "cars",
+      "name": "Desert traffic",
+      "behavior": "traffic",
+      "layer": "road",
+      "art": ["estate", "van", "sedan"],
+      "y": 0.166,
+      "inks": ["ACCENT_3", "CLOUD_SHADE", "ACCENT_1"],
+      "spread": 0.04,
+      "scale": 0.86,
+      "pace": 0.07,
+      "seed": 2,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 8},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "birds",
+      "name": "Ravens",
+      "behavior": "flock",
+      "layer": "buttes",
+      "art": ["bird"],
+      "y": 0.8,
+      "spread": 0.026,
+      "scale": 0.66,
+      "pace": 0.018,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 4, "min": 1, "max": 12},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    }
+  ]
+}

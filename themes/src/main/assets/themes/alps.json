@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "id": "alps",
+  "name": "Lauterbrunnen",
+  "tagline": "Waterfalls below the Jungfrau",
+  "palette": "alps",
+  "collection": "places",
+  "place": {"name": "Lauterbrunnen", "country": "Switzerland", "latitude": 46.594, "longitude": 7.908},
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.005,
+      "haze": 0.1,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.14, "y": 0.8, "scale": 0.9},
+        {"type": "prop", "art": "cloud_a", "x": 0.52, "y": 0.875, "scale": 0.8},
+        {"type": "prop", "art": "cloud_b", "x": 0.8, "y": 0.77},
+        {"type": "prop", "art": "cloud_c", "x": 1.12, "y": 0.9, "scale": 0.8},
+        {"type": "prop", "art": "cloud_a", "x": 1.5, "y": 0.79, "scale": 0.9}
+      ]
+    },
+    {
+      "id": "snow_peaks",
+      "depth": 0.07,
+      "period": 1.5,
+      "haze": 0.3,
+      "items": [
+        {"type": "prop", "art": "glacier_b", "x": 0.14, "y": 0.53, "scale": 1.35},
+        {"type": "prop", "art": "glacier_b", "x": 0.52, "y": 0.52, "scale": 1.3, "flip": true},
+        {"type": "prop", "art": "glacier_a", "x": 0.335, "y": 0.51, "scale": 1.3},
+        {"type": "prop", "art": "glacier_a", "x": 0.86, "y": 0.51, "scale": 1.25, "flip": true},
+        {"type": "prop", "art": "glacier_b", "x": 1.1, "y": 0.52, "scale": 1.4},
+        {"type": "prop", "art": "glacier_a", "x": 1.38, "y": 0.5, "scale": 1.2},
+        {"type": "ridge", "shape": "hills", "base": 0.54, "height": 0.008, "ink": "RANGE", "fill": "MIST", "waves": 3, "seed": 9}
+      ]
+    },
+    {
+      "id": "walls",
+      "depth": 0.13,
+      "period": 1.5,
+      "haze": 0.13,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 30,
+          "seed": 5,
+          "to": 0.2,
+          "from": -0.05,
+          "y": 0.826,
+          "sink": 0,
+          "spread": 0.014,
+          "minScale": 0.17,
+          "maxScale": 0.28
+        },
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 24,
+          "seed": 9,
+          "to": 0.69,
+          "from": 0.475,
+          "y": 0.764,
+          "sink": 0,
+          "spread": 0.012,
+          "minScale": 0.17,
+          "maxScale": 0.28
+        },
+        {"type": "prop", "art": "rockwall_b", "x": 0.98, "y": 0.47, "scale": 1.05},
+        {"type": "prop", "art": "rockwall_a", "x": 1.27, "y": 0.47, "flip": true, "scale": 0.9},
+        {"type": "prop", "art": "rockwall_a", "x": 0.205, "y": 0.47},
+        {"type": "prop", "art": "rockwall_b", "x": 0.47, "y": 0.47, "flip": true, "scale": 1.05},
+        {"type": "ridge", "shape": "hills", "base": 0.487, "height": 0.014, "ink": "HILL_2", "fill": "HILL_1", "waves": 2, "seed": 4}
+      ]
+    },
+    {
+      "id": "forest",
+      "depth": 0.2,
+      "period": 1.7,
+      "haze": 0.07,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 80,
+          "seed": 11,
+          "to": 1.7,
+          "sink": 0.014,
+          "minScale": 0.26,
+          "maxScale": 0.42,
+          "sway": 0.04,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.458, "height": 0.014, "ink": "HILL_1", "fill": "HILL_2", "waves": 2, "seed": 8},
+        {"type": "prop", "art": "chalet_b", "x": 0.075, "sink": 0.008, "scale": 0.4},
+        {"type": "prop", "art": "chalet_b", "x": 0.4, "sink": 0.008, "scale": 0.42},
+        {"type": "prop", "art": "chalet_a", "x": 0.71, "sink": 0.008, "scale": 0.42},
+        {"type": "prop", "art": "chalet_b", "x": 1.3, "sink": 0.01, "scale": 0.42},
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c", "shrub_a"],
+          "count": 26,
+          "seed": 3,
+          "to": 1.7,
+          "sink": 0.016,
+          "spread": 0.012,
+          "minScale": 0.24,
+          "maxScale": 0.36,
+          "sway": 0.04
+        }
+      ]
+    },
+    {
+      "id": "village",
+      "depth": 0.32,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c", "oak", "maple"],
+          "count": 34,
+          "seed": 18,
+          "to": 1.7,
+          "sink": 0.014,
+          "minScale": 0.4,
+          "maxScale": 0.6,
+          "sway": 0.08,
+          "inks": ["PINE", "LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.41, "height": 0.012, "ink": "HILL_2", "fill": "HILL_3", "waves": 2, "seed": 22},
+        {"type": "prop", "art": "alpine_church", "x": 0.232, "sink": 0.012, "scale": 0.86},
+        {"type": "prop", "art": "chalet_a", "x": 0.082, "sink": 0.014, "scale": 0.72},
+        {"type": "prop", "art": "chalet_b", "x": 0.4, "sink": 0.016, "scale": 0.72},
+        {"type": "prop", "art": "chalet_a", "x": 0.63, "sink": 0.014, "scale": 0.76},
+        {"type": "prop", "art": "chalet_b", "x": 0.79, "sink": 0.014, "scale": 0.7},
+        {"type": "prop", "art": "chalet_a", "x": 1.02, "sink": 0.014, "scale": 0.74},
+        {"type": "prop", "art": "chalet_b", "x": 1.22, "sink": 0.014, "scale": 0.72},
+        {"type": "prop", "art": "chalet_a", "x": 1.46, "sink": 0.014, "scale": 0.74},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b"],
+          "count": 36,
+          "seed": 31,
+          "to": 1.7,
+          "sink": 0.022,
+          "spread": 0.014,
+          "minScale": 0.36,
+          "maxScale": 0.62,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"]
+        }
+      ]
+    },
+    {
+      "id": "railway",
+      "depth": 0.42,
+      "period": 1.8,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.362, "height": 0, "ink": "RANGE_SHADE", "fill": "HILL_3"}]
+    },
+    {
+      "id": "bank_far",
+      "depth": 0.5,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b", "grass_a", "spruce_b"],
+          "count": 60,
+          "seed": 12,
+          "to": 1.6,
+          "sink": 0.012,
+          "minScale": 0.3,
+          "maxScale": 0.56,
+          "sway": 0.06,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.35, "height": 0.004, "ink": "HILL_3", "fill": "HILL_4", "waves": 3, "seed": 15}
+      ]
+    },
+    {
+      "id": "river",
+      "depth": 0.56,
+      "period": 1.5,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.318,
+          "height": 0.0016,
+          "ink": "WATER_1",
+          "fill": "WATER_2",
+          "waves": 9,
+          "seed": 2,
+          "swell": 0.0016
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.295,
+          "height": 0.002,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 7,
+          "seed": 5,
+          "swell": 0.002
+        }
+      ]
+    },
+    {
+      "id": "pasture",
+      "depth": 0.7,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["boulder_b", "shrub_b", "grass_a", "grass_b"],
+          "count": 58,
+          "seed": 21,
+          "to": 1.7,
+          "sink": 0.006,
+          "minScale": 0.4,
+          "maxScale": 0.7,
+          "sway": 0.05,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.272, "height": 0.009, "ink": "HILL_2", "fill": "HILL_3", "waves": 2, "seed": 6},
+        {"type": "prop", "art": "maple", "x": 0.02, "sink": 0.012, "scale": 0.98, "sway": 0.16},
+        {"type": "prop", "art": "spruce_a", "x": 0.435, "sink": 0.012, "scale": 0.95, "sway": 0.1},
+        {"type": "prop", "art": "spruce_b", "x": 0.49, "sink": 0.012, "scale": 0.8, "sway": 0.1},
+        {"type": "prop", "art": "oak", "x": 0.86, "sink": 0.012, "scale": 0.95, "sway": 0.15},
+        {"type": "prop", "art": "spruce_c", "x": 1.2, "sink": 0.012, "scale": 0.9, "sway": 0.1},
+        {
+          "type": "scatter",
+          "art": ["meadow", "grass_b", "grass_a"],
+          "count": 54,
+          "seed": 25,
+          "to": 1.7,
+          "sink": 0.02,
+          "spread": 0.05,
+          "minScale": 0.34,
+          "maxScale": 0.55,
+          "sway": 0.1
+        }
+      ]
+    },
+    {
+      "id": "verge",
+      "depth": 1.0,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["meadow", "grass_a", "grass_b", "shrub_b"],
+          "count": 50,
+          "seed": 17,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.75,
+          "maxScale": 1.1,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.15, "height": 0.007, "ink": "HILL_4", "fill": "HILL_4", "waves": 3, "seed": 17},
+        {
+          "type": "scatter",
+          "art": ["meadow", "grass_a", "grass_b", "shrub_b"],
+          "count": 44,
+          "seed": 24,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.85,
+          "maxScale": 1.2000000000000002,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.104, "height": 0.009, "ink": "HILL_4", "fill": "GROUND", "waves": 2, "seed": 18},
+        {
+          "type": "scatter",
+          "art": ["meadow", "grass_a", "grass_b", "shrub_b"],
+          "count": 36,
+          "seed": 31,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.95,
+          "maxScale": 1.3,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.05199999999999999, "height": 0.008, "ink": "GROUND", "fill": "GROUND", "waves": 2, "seed": 19}
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "staubbach",
+      "name": "Staubbach Falls",
+      "behavior": "cascade",
+      "layer": "walls",
+      "art": ["fall_veil", "fall_pulse", "fall_spray"],
+      "y": 0.853,
+      "x": 0.157,
+      "spread": 0.352,
+      "scale": 0.92,
+      "flow": 0.62,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0.4, "max": 2},
+        {"id": "size", "kind": "slider", "label": "Width", "default": 1, "min": 0.6, "max": 1.8}
+      ]
+    },
+    {
+      "id": "side_falls",
+      "name": "Falls after rain",
+      "behavior": "cascade",
+      "layer": "walls",
+      "art": ["fall_veil", "fall_pulse", "fall_spray"],
+      "y": 0.775,
+      "x": 0.535,
+      "spread": 0.28,
+      "scale": 0.55,
+      "flow": 0,
+      "seed": 8,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0.4, "max": 2},
+        {"id": "size", "kind": "slider", "label": "Width", "default": 1, "min": 0.6, "max": 1.8}
+      ]
+    },
+    {
+      "id": "gliders",
+      "name": "Paragliders",
+      "behavior": "floater",
+      "layer": "walls",
+      "art": ["paraglider"],
+      "y": 0.7,
+      "inks": ["ACCENT_1", "ACCENT_2", "ACCENT_3"],
+      "spread": 0.12,
+      "scale": 0.42,
+      "pace": 0.008,
+      "seed": 4,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 5},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.6, "max": 1.5}
+      ]
+    },
+    {
+      "id": "train",
+      "name": "Cog railway",
+      "behavior": "train",
+      "layer": "railway",
+      "art": ["cog_cab", "cog_coach"],
+      "y": 0.362,
+      "scale": 0.62,
+      "pace": 0.035,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "Coaches", "default": 2, "min": 1, "max": 5}
+      ]
+    },
+    {
+      "id": "cows",
+      "name": "Cows",
+      "behavior": "walker",
+      "layer": "pasture",
+      "art": ["cow"],
+      "y": 0.226,
+      "spread": 0.026,
+      "scale": 0.95,
+      "pace": 0.0035,
+      "seed": 9,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 3, "min": 1, "max": 8},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "hikers",
+      "name": "Hikers",
+      "behavior": "walker",
+      "layer": "pasture",
+      "art": ["walker_a", "walker_c", "walker_b"],
+      "y": 0.19,
+      "inks": ["ACCENT_1", "ACCENT_3", "PINE"],
+      "spread": 0.012,
+      "pace": 0.017,
+      "seed": 6,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 3, "min": 1, "max": 10},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "birds",
+      "name": "Birds",
+      "behavior": "flock",
+      "layer": "village",
+      "art": ["bird"],
+      "y": 0.72,
+      "spread": 0.03,
+      "scale": 0.5,
+      "pace": 0.03,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.6, "max": 1.6}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Weather is optional, and approximate location is all it ever asks for. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- The permission would otherwise imply that a device cannot do without. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
+</manifest>

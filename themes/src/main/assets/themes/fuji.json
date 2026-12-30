@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "id": "fuji",
+  "name": "Chureito",
+  "tagline": "Pagoda facing Mount Fuji",
+  "palette": "fuji",
+  "collection": "places",
+  "place": {"name": "Fujiyoshida", "country": "Japan", "latitude": 35.501, "longitude": 138.801},
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.005,
+      "haze": 0.1,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.14, "y": 0.8, "scale": 0.9},
+        {"type": "prop", "art": "cloud_a", "x": 0.52, "y": 0.875, "scale": 0.8},
+        {"type": "prop", "art": "cloud_b", "x": 0.8, "y": 0.77},
+        {"type": "prop", "art": "cloud_c", "x": 1.12, "y": 0.9, "scale": 0.8},
+        {"type": "prop", "art": "cloud_a", "x": 1.5, "y": 0.79, "scale": 0.9}
+      ]
+    },
+    {
+      "id": "mountain",
+      "depth": 0.06,
+      "period": 1.9,
+      "haze": 0.12,
+      "items": [
+        {"type": "prop", "art": "fuji", "x": 0.3, "y": 0.545, "scale": 1.0},
+        {"type": "prop", "art": "fuji", "x": 1.22, "y": 0.545, "scale": 0.2},
+        {"type": "ridge", "shape": "jagged", "base": 0.548, "height": 0.012, "ink": "RANGE_FAR", "fill": "MIST", "waves": 9, "seed": 5}
+      ]
+    },
+    {
+      "id": "foothills",
+      "depth": 0.12,
+      "period": 1.8,
+      "haze": 0.26,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 90,
+          "seed": 40,
+          "to": 1.8,
+          "sink": 0.01,
+          "minScale": 0.12,
+          "maxScale": 0.2,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.528, "height": 0.014, "ink": "HILL_2", "fill": "MIST", "waves": 2, "seed": 17}
+      ]
+    },
+    {
+      "id": "town_far",
+      "depth": 0.17,
+      "period": 1.6,
+      "haze": 0.16,
+      "items": [
+        {"type": "ridge", "shape": "hills", "base": 0.507, "height": 0.006, "ink": "HILL_2", "fill": "HILL_1", "waves": 2, "seed": 5},
+        {
+          "type": "scatter",
+          "art": ["machiya_a", "machiya_b"],
+          "count": 56,
+          "seed": 4,
+          "to": 1.6,
+          "sink": 0.006,
+          "spread": 0.018,
+          "minScale": 0.26,
+          "maxScale": 0.4
+        },
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c", "shrub_a"],
+          "count": 40,
+          "seed": 6,
+          "to": 1.6,
+          "sink": 0.012,
+          "spread": 0.018,
+          "minScale": 0.14,
+          "maxScale": 0.22
+        }
+      ]
+    },
+    {
+      "id": "town_near",
+      "depth": 0.24,
+      "period": 1.6,
+      "haze": 0.07,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["maple", "oak", "shrub_a"],
+          "count": 34,
+          "seed": 7,
+          "to": 1.6,
+          "sink": 0.01,
+          "minScale": 0.24,
+          "maxScale": 0.36,
+          "inks": ["LEAF_3", "LEAF_3", "LEAF_3", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.474, "height": 0.006, "ink": "HILL_1", "fill": "HILL_2", "waves": 2, "seed": 9},
+        {
+          "type": "scatter",
+          "art": ["machiya_a", "machiya_b"],
+          "count": 30,
+          "seed": 14,
+          "to": 1.6,
+          "sink": 0.01,
+          "spread": 0.016,
+          "minScale": 0.5,
+          "maxScale": 0.64
+        },
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b"],
+          "count": 30,
+          "seed": 16,
+          "to": 1.6,
+          "sink": 0.02,
+          "spread": 0.012,
+          "minScale": 0.3,
+          "maxScale": 0.46,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"]
+        }
+      ]
+    },
+    {
+      "id": "railway",
+      "depth": 0.33,
+      "period": 1.8,
+      "haze": 0.02,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.428, "height": 0, "ink": "ROAD", "fill": "HILL_3"}]
+    },
+    {
+      "id": "grove",
+      "depth": 0.45,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["maple", "oak", "shrub_a", "matsu_b"],
+          "count": 40,
+          "seed": 23,
+          "to": 1.7,
+          "sink": 0.014,
+          "minScale": 0.42,
+          "maxScale": 0.66,
+          "sway": 0.08,
+          "inks": ["LEAF_3", "LEAF_3", "LEAF_3", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.398, "height": 0.012, "ink": "HILL_2", "fill": "HILL_3", "waves": 2, "seed": 12}
+      ]
+    },
+    {
+      "id": "shrine",
+      "depth": 0.58,
+      "period": 1.75,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["maple", "oak"],
+          "count": 16,
+          "seed": 41,
+          "to": 1.75,
+          "sink": 0.012,
+          "minScale": 0.78,
+          "maxScale": 1.0,
+          "sway": 0.12,
+          "inks": ["LEAF_3"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.326, "height": 0.007, "ink": "HILL_3", "fill": "HILL_4", "waves": 2, "seed": 31},
+        {"type": "prop", "art": "matsu_a", "x": 0.075, "sink": 0.01, "scale": 1.1, "sway": 0.06},
+        {"type": "prop", "art": "pagoda", "x": 0.335, "sink": 0.012, "scale": 1.08},
+        {"type": "prop", "art": "maple", "x": 0.19, "sink": 0.014, "scale": 0.92, "sway": 0.14, "ink": "LEAF_3"},
+        {"type": "prop", "art": "oak", "x": 0.475, "sink": 0.016, "scale": 0.98, "sway": 0.14, "ink": "LEAF_3"},
+        {"type": "prop", "art": "matsu_b", "x": 0.62, "sink": 0.012, "scale": 1.1, "sway": 0.06},
+        {"type": "prop", "art": "maple", "x": 0.76, "sink": 0.012, "scale": 1.1, "sway": 0.14, "ink": "LEAF_3"},
+        {"type": "prop", "art": "torii", "x": 1.0, "sink": 0.012, "scale": 1.35},
+        {"type": "prop", "art": "oak", "x": 1.2, "sink": 0.012, "scale": 1.1, "sway": 0.14, "ink": "LEAF_3"},
+        {"type": "prop", "art": "matsu_a", "x": 1.36, "sink": 0.012, "scale": 1.15, "sway": 0.06},
+        {"type": "prop", "art": "maple", "x": 1.6, "sink": 0.012, "scale": 1.05, "sway": 0.14, "ink": "LEAF_3"},
+        {"type": "prop", "art": "stone_lantern", "x": 0.245, "sink": 0.018, "scale": 0.9},
+        {"type": "prop", "art": "stone_lantern", "x": 0.43, "sink": 0.018, "scale": 0.9},
+        {"type": "prop", "art": "stone_lantern", "x": 0.92, "sink": 0.018, "scale": 0.9},
+        {"type": "prop", "art": "stone_lantern", "x": 1.08, "sink": 0.018, "scale": 0.9},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b"],
+          "count": 38,
+          "seed": 33,
+          "to": 1.75,
+          "sink": 0.022,
+          "spread": 0.012,
+          "minScale": 0.5,
+          "maxScale": 0.8,
+          "inks": ["LEAF_1", "PINE", "LEAF_1", "LEAF_3"]
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "depth": 0.76,
+      "period": 1.7,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.262, "height": 0, "ink": "WALL", "fill": "ROAD"}]
+    },
+    {
+      "id": "wall",
+      "depth": 0.86,
+      "period": 1.6,
+      "items": [
+        {"type": "scatter", "art": ["stone_wall"], "count": 17, "seed": 2, "to": 1.7, "y": 0.196, "jitter": 0, "minScale": 1, "maxScale": 1},
+        {"type": "ridge", "shape": "hills", "base": 0.186, "height": 0.004, "ink": "HILL_4", "fill": "HILL_4", "waves": 2, "seed": 3}
+      ]
+    },
+    {
+      "id": "verge",
+      "depth": 1.0,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "grass_b", "shrub_b", "grass_a"],
+          "count": 40,
+          "seed": 17,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.8,
+          "maxScale": 1.2,
+          "sway": 0.16,
+          "inks": ["LEAF_1", "PINE", "LEAF_3", "LEAF_1"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.135, "height": 0.008, "ink": "HILL_4", "fill": "GROUND", "waves": 3, "seed": 17},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "grass_b", "shrub_b", "meadow"],
+          "count": 38,
+          "seed": 27,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.9,
+          "maxScale": 1.3,
+          "sway": 0.18,
+          "inks": ["LEAF_1", "PINE", "LEAF_1", "LEAF_2"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.07, "height": 0.008, "ink": "GROUND", "fill": "GROUND", "waves": 2, "seed": 21}
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "train",
+      "name": "Local train",
+      "behavior": "train",
+      "layer": "railway",
+      "art": ["fuji_cab", "fuji_coach"],
+      "y": 0.428,
+      "scale": 0.5,
+      "pace": 0.04,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "Coaches", "default": 2, "min": 1, "max": 5}
+      ]
+    },
+    {
+      "id": "visitors",
+      "name": "Visitors",
+      "behavior": "walker",
+      "layer": "path",
+      "art": ["walker_b", "walker_kimono", "walker_a", "walker_d", "walker_kimono", "walker_c"],
+      "y": 0.214,
+      "inks": ["ACCENT_1", "ACCENT_3", "LEAF_3", "PINE", "ACCENT_2"],
+      "spread": 0.03,
+      "pace": 0.015,
+      "seed": 6,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 7, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "birds",
+      "name": "Birds",
+      "behavior": "flock",
+      "layer": "foothills",
+      "art": ["bird"],
+      "y": 0.78,
+      "spread": 0.03,
+      "scale": 0.46,
+      "pace": 0.028,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.6, "max": 1.6}
+      ]
+    }
+  ]
+}

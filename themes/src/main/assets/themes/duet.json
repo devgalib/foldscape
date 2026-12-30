@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "duet",
+  "name": "The Invitation",
+  "tagline": "He bows, she answers, and they dance",
+  "palette": "valley",
+  "collection": "stories",
+  "studio": true,
+  "layers": [{"id": "stage", "depth": 0, "clockBehind": true, "items": []}],
+  "actors": [
+    {
+      "id": "couple",
+      "name": "The couple",
+      "behavior": "film",
+      "layer": "stage",
+      "art": [],
+      "y": 0,
+      "film": {
+        "file": "duet.flip",
+        "poster": 1.95,
+        "until": 6.93,
+        "tints": [
+          {"id": "cloth", "name": "Black clothes", "color": 2},
+          {"id": "white", "name": "White clothes", "color": 3},
+          {"id": "backdrop", "name": "Background", "color": 0}
+        ]
+      },
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0.4, "max": 2},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.5, "max": 1.2},
+        {"id": "loop", "kind": "toggle", "label": "Dance without stopping", "default": 0}
+      ]
+    }
+  ]
+}

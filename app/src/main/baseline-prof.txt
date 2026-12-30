@@ -1,0 +1,5 @@
+# Code that runs every frame, compiled when the app is installed instead of interpreted at first.
+HSPLapp/foldscape/engine/**->**(**)**
+HSPLapp/foldscape/wallpaper/**->**(**)**
+Lapp/foldscape/engine/**;
+Lapp/foldscape/wallpaper/**;

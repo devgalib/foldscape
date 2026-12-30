@@ -1,0 +1,494 @@
+{
+  "schema": 1,
+  "id": "harbor",
+  "name": "Lantern Bay",
+  "tagline": "A lighthouse above restless water",
+  "palette": "harbor",
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.006,
+      "haze": 0.1,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_a", "x": 0.1, "y": 0.79, "scale": 0.9},
+        {"type": "prop", "art": "cloud_c", "x": 0.44, "y": 0.895, "scale": 0.85},
+        {"type": "prop", "art": "cloud_b", "x": 0.78, "y": 0.8},
+        {"type": "prop", "art": "cloud_c", "x": 1.1, "y": 0.86},
+        {"type": "prop", "art": "cloud_a", "x": 1.5, "y": 0.9, "scale": 0.8}
+      ]
+    },
+    {
+      "id": "far_coast",
+      "depth": 0.07,
+      "period": 1.9,
+      "haze": 0.58,
+      "clockBehind": true,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.575,
+          "height": 0.03,
+          "ink": "RANGE_FAR",
+          "fill": "MIST",
+          "waves": 3,
+          "seed": 12
+        }
+      ]
+    },
+    {
+      "id": "coast",
+      "depth": 0.12,
+      "period": 1.8,
+      "haze": 0.36,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 70,
+          "seed": 4,
+          "to": 1.8,
+          "sink": 0.008,
+          "minScale": 0.12,
+          "maxScale": 0.22,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.545, "height": 0.026, "ink": "RANGE", "fill": "MIST", "waves": 2, "seed": 4}
+      ]
+    },
+    {
+      "id": "isles",
+      "depth": 0.18,
+      "period": 1.8,
+      "haze": 0.2,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 52,
+          "seed": 14,
+          "to": 1.8,
+          "sink": 0.01,
+          "minScale": 0.18,
+          "maxScale": 0.3,
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.512,
+          "height": 0.022,
+          "ink": "RANGE_SHADE",
+          "fill": "RANGE_FAR",
+          "waves": 2,
+          "seed": 31
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "depth": 0.23,
+      "period": 1.6,
+      "haze": 0.1,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.5, "height": 0, "ink": "WATER_1", "fill": "WATER_2", "swell": 0.0008}]
+    },
+    {
+      "id": "headland",
+      "depth": 0.32,
+      "period": 1.9,
+      "haze": 0.04,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["spruce_a", "spruce_b", "spruce_c"],
+          "count": 40,
+          "seed": 6,
+          "to": 1.9,
+          "sink": 0.014,
+          "minScale": 0.36,
+          "maxScale": 0.56,
+          "sway": 0.07,
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.462,
+          "height": 0.036,
+          "ink": "HILL_2",
+          "fill": "HILL_3",
+          "waves": 1,
+          "seed": 24
+        },
+        {"type": "prop", "art": "lighthouse", "x": 0.315, "sink": 0.012, "scale": 1.04},
+        {"type": "prop", "art": "cottage", "x": 0.13, "sink": 0.016, "scale": 0.66},
+        {"type": "prop", "art": "farmhouse", "x": 0.215, "sink": 0.022, "scale": 0.62},
+        {"type": "prop", "art": "farmhouse", "x": 1.12, "sink": 0.016, "scale": 0.66},
+        {"type": "prop", "art": "cottage", "x": 1.45, "sink": 0.016, "scale": 0.7},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b", "grass_a"],
+          "count": 44,
+          "seed": 3,
+          "to": 1.9,
+          "sink": 0.02,
+          "spread": 0.03,
+          "minScale": 0.34,
+          "maxScale": 0.62,
+          "inks": ["LEAF_1", "LEAF_1", "PINE", "LEAF_2"]
+        },
+        {
+          "type": "scatter",
+          "art": ["boulder_a", "boulder_b"],
+          "count": 16,
+          "seed": 9,
+          "to": 1.9,
+          "y": 0.404,
+          "minScale": 0.5,
+          "maxScale": 0.9
+        }
+      ]
+    },
+    {
+      "id": "wave_1",
+      "depth": 0.42,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.396,
+          "height": 0.0025,
+          "ink": "WATER_1",
+          "fill": "WATER_2",
+          "waves": 9,
+          "seed": 3,
+          "swell": 0.002
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "depth": 0.52,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.356,
+          "height": 0.004,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 7,
+          "seed": 8,
+          "swell": 0.0035
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "depth": 0.62,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.312,
+          "height": 0.005,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 6,
+          "seed": 11,
+          "swell": 0.005
+        }
+      ]
+    },
+    {
+      "id": "pier",
+      "depth": 0.76,
+      "period": 2.04,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["piling"],
+          "count": 22,
+          "seed": 2,
+          "to": 2.04,
+          "y": 0.238,
+          "jitter": 0,
+          "minScale": 1,
+          "maxScale": 1
+        },
+        {"type": "prop", "art": "lamp_post", "x": 0.1, "y": 0.258, "scale": 1.05},
+        {"type": "prop", "art": "lamp_post", "x": 0.52, "y": 0.258, "scale": 1.05},
+        {"type": "prop", "art": "lamp_post", "x": 0.94, "y": 0.258, "scale": 1.05},
+        {"type": "prop", "art": "lamp_post", "x": 1.36, "y": 0.258, "scale": 1.05},
+        {"type": "prop", "art": "lamp_post", "x": 1.78, "y": 0.258, "scale": 1.05},
+        {
+          "type": "scatter",
+          "art": ["railing"],
+          "count": 20,
+          "seed": 1,
+          "to": 2.04,
+          "y": 0.259,
+          "jitter": 0,
+          "minScale": 1,
+          "maxScale": 1
+        }
+      ]
+    },
+    {
+      "id": "deck",
+      "depth": 0.76,
+      "period": 2.04,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.257, "height": 0, "ink": "WOOD", "fill": "DARK"}]
+    },
+    {
+      "id": "wave_4",
+      "depth": 0.88,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.218,
+          "height": 0.006,
+          "ink": "WATER_3",
+          "fill": "WATER_3",
+          "waves": 5,
+          "seed": 6,
+          "swell": 0.007
+        }
+      ]
+    },
+    {
+      "id": "wave_5",
+      "depth": 0.95,
+      "period": 1.5,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.168,
+          "height": 0.007,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 4,
+          "seed": 15,
+          "swell": 0.008
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "depth": 1.05,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["reeds", "grass_a", "grass_b"],
+          "count": 57,
+          "seed": 37,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.72,
+          "maxScale": 1.05,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.098,
+          "height": 0.007,
+          "ink": "HILL_4",
+          "fill": "HILL_4",
+          "waves": 3,
+          "seed": 37
+        },
+        {
+          "type": "scatter",
+          "art": ["boulder_a", "boulder_b"],
+          "count": 9,
+          "seed": 12,
+          "to": 1.6,
+          "sink": 0.012,
+          "minScale": 0.8,
+          "maxScale": 1.3,
+          "behind": true
+        },
+        {
+          "type": "scatter",
+          "art": ["reeds", "grass_a", "grass_b"],
+          "count": 50,
+          "seed": 44,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.82,
+          "maxScale": 1.17,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "PINE", "LEAF_2"],
+          "behind": true
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.052,
+          "height": 0.009,
+          "ink": "GROUND",
+          "fill": "GROUND",
+          "waves": 2,
+          "seed": 38
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "lamp",
+      "name": "Lighthouse beam",
+      "behavior": "beacon",
+      "layer": "headland",
+      "art": ["beam", "flare"],
+      "y": 0.66,
+      "x": 0.315,
+      "seed": 2,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0.2, "max": 3}
+      ]
+    },
+    {
+      "id": "trawlers",
+      "name": "Fishing boats",
+      "behavior": "boat",
+      "layer": "wave_1",
+      "art": ["trawler", "sloop"],
+      "y": 0.382,
+      "spread": 0.01,
+      "scale": 0.6,
+      "pace": 0.008,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "whale",
+      "name": "Whale",
+      "behavior": "leaper",
+      "layer": "wave_2",
+      "art": ["whale"],
+      "y": 0.3,
+      "spread": 0.07,
+      "pace": 0.17,
+      "scale": 0.86,
+      "seed": 8,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "How often", "default": 1, "min": 0.3, "max": 3},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "yachts",
+      "name": "Sailing boats",
+      "behavior": "boat",
+      "layer": "wave_3",
+      "art": ["sloop"],
+      "y": 0.298,
+      "spread": 0.006,
+      "scale": 1.02,
+      "pace": -0.011,
+      "seed": 3,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 1, "min": 1, "max": 5},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "walkers",
+      "name": "People on the pier",
+      "behavior": "walker",
+      "layer": "deck",
+      "art": ["walker_c", "walker_b", "walker_a", "dog", "walker_d"],
+      "y": 0.241,
+      "inks": ["ACCENT_3", "ACCENT_1", "HILL_4", "TRUNK", "ACCENT_2"],
+      "spread": 0.008,
+      "scale": 0.94,
+      "pace": 0.017,
+      "seed": 21,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "runners",
+      "name": "Joggers",
+      "behavior": "walker",
+      "layer": "deck",
+      "art": ["runner_b", "runner_a"],
+      "y": 0.24,
+      "inks": ["WATER_2", "ACCENT_2"],
+      "spread": 0.006,
+      "scale": 0.94,
+      "pace": 0.05,
+      "seed": 14,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 1, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "fish",
+      "name": "Jumping fish",
+      "behavior": "leaper",
+      "layer": "wave_4",
+      "art": ["fish"],
+      "y": 0.14,
+      "spread": 0.06,
+      "pace": 0.08,
+      "scale": 0.9,
+      "seed": 4,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "How often", "default": 1, "min": 0.3, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 3, "min": 1, "max": 10},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "gulls",
+      "name": "Gulls",
+      "behavior": "flock",
+      "layer": "isles",
+      "art": ["bird"],
+      "y": 0.715,
+      "inks": ["CLOUD"],
+      "spread": 0.026,
+      "scale": 0.72,
+      "pace": -0.024,
+      "seed": 7,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    }
+  ]
+}

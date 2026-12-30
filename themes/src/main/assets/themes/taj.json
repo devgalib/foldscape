@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "id": "taj",
+  "name": "Taj Mahal",
+  "tagline": "Marble across the Yamuna",
+  "palette": "taj",
+  "collection": "places",
+  "place": {"name": "Agra", "country": "India", "latitude": 27.175, "longitude": 78.042},
+  "layers": [
+    {
+      "id": "sky_clouds",
+      "depth": 0.04,
+      "period": 1.9,
+      "wind": 0.005,
+      "haze": 0.1,
+      "clouds": true,
+      "items": [
+        {"type": "prop", "art": "cloud_c", "x": 0.14, "y": 0.8, "scale": 0.9},
+        {"type": "prop", "art": "cloud_a", "x": 0.52, "y": 0.875, "scale": 0.8},
+        {"type": "prop", "art": "cloud_b", "x": 0.8, "y": 0.77},
+        {"type": "prop", "art": "cloud_c", "x": 1.12, "y": 0.9, "scale": 0.8},
+        {"type": "prop", "art": "cloud_a", "x": 1.5, "y": 0.79, "scale": 0.9}
+      ]
+    },
+    {
+      "id": "horizon",
+      "depth": 0.06,
+      "period": 1.8,
+      "haze": 0.42,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["oak", "maple", "shrub_a", "palm_a"],
+          "count": 70,
+          "seed": 4,
+          "to": 1.8,
+          "sink": 0.008,
+          "minScale": 0.14,
+          "maxScale": 0.24,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.468, "height": 0.005, "ink": "HILL_1", "fill": "MIST", "waves": 3, "seed": 5}
+      ]
+    },
+    {
+      "id": "monument",
+      "depth": 0.14,
+      "period": 1.6,
+      "haze": 0.07,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["oak", "maple", "cypress"],
+          "count": 38,
+          "seed": 8,
+          "to": 1.6,
+          "sink": 0.012,
+          "minScale": 0.32,
+          "maxScale": 0.5,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.446, "height": 0.003, "ink": "HILL_2", "fill": "HILL_1", "waves": 3, "seed": 9},
+        {"type": "prop", "art": "taj_mosque", "x": 0.565, "y": 0.446, "scale": 0.78},
+        {"type": "prop", "art": "taj_mosque", "x": 1.665, "y": 0.446, "scale": 0.78},
+        {"type": "prop", "art": "cypress", "x": 1.0, "y": 0.44, "scale": 0.6},
+        {"type": "prop", "art": "taj", "x": 0.265, "y": 0.446, "scale": 1.18},
+        {"type": "prop", "art": "cypress", "x": 0.51, "y": 0.438, "scale": 0.52},
+        {"type": "prop", "art": "oak", "x": 0.72, "y": 0.438, "scale": 0.52, "sway": 0.05},
+        {"type": "prop", "art": "maple", "x": 0.82, "y": 0.438, "scale": 0.5, "sway": 0.05},
+        {"type": "prop", "art": "palm_b", "x": 0.88, "y": 0.438, "scale": 0.6},
+        {"type": "prop", "art": "oak", "x": 1.1, "y": 0.438, "scale": 0.55, "sway": 0.05},
+        {"type": "prop", "art": "palm_a", "x": 1.2, "y": 0.438, "scale": 0.56},
+        {"type": "prop", "art": "maple", "x": 1.32, "y": 0.438, "scale": 0.56, "sway": 0.05},
+        {"type": "prop", "art": "oak", "x": 1.44, "y": 0.438, "scale": 0.5, "sway": 0.05},
+        {"type": "scatter", "art": ["taj_terrace"], "count": 20, "seed": 2, "to": 1.6, "y": 0.424, "jitter": 0, "minScale": 0.8, "maxScale": 0.8},
+        {"type": "ridge", "shape": "hills", "base": 0.424, "height": 0.002, "ink": "ROAD", "fill": "HILL_2", "waves": 5, "seed": 6}
+      ]
+    },
+    {
+      "id": "yamuna_far",
+      "depth": 0.2,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.408,
+          "height": 0.0008,
+          "ink": "WATER_1",
+          "fill": "WATER_2",
+          "waves": 5,
+          "seed": 2,
+          "swell": 0.0008
+        },
+        {"type": "prop", "art": "taj_reflection", "x": 0.25, "y": 0.402, "scale": 1.15}
+      ]
+    },
+    {
+      "id": "yamuna",
+      "depth": 0.34,
+      "period": 1.5,
+      "items": [
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.352,
+          "height": 0.0014,
+          "ink": "WATER_2",
+          "fill": "WATER_3",
+          "waves": 9,
+          "seed": 2,
+          "swell": 0.0014
+        },
+        {
+          "type": "ridge",
+          "shape": "hills",
+          "base": 0.318,
+          "height": 0.002,
+          "ink": "WATER_3",
+          "fill": "WATER_3",
+          "waves": 7,
+          "seed": 5,
+          "swell": 0.002
+        }
+      ]
+    },
+    {
+      "id": "sandbank",
+      "depth": 0.5,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["reeds", "grass_a", "shrub_b"],
+          "count": 50,
+          "seed": 12,
+          "to": 1.7,
+          "sink": 0.01,
+          "minScale": 0.4,
+          "maxScale": 0.62,
+          "sway": 0.12,
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.288, "height": 0.006, "ink": "ROAD", "fill": "HILL_1", "waves": 3, "seed": 15}
+      ]
+    },
+    {
+      "id": "garden",
+      "depth": 0.68,
+      "period": 1.7,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "shrub_b", "grass_a"],
+          "count": 56,
+          "seed": 21,
+          "to": 1.7,
+          "sink": 0.01,
+          "minScale": 0.5,
+          "maxScale": 0.8,
+          "sway": 0.06,
+          "inks": ["LEAF_1", "PINE", "LEAF_2", "LEAF_1"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.246, "height": 0.006, "ink": "HILL_2", "fill": "HILL_3", "waves": 2, "seed": 6},
+        {"type": "prop", "art": "palm_a", "x": 0.035, "sink": 0.01, "scale": 1.5, "sway": 0.12},
+        {"type": "prop", "art": "palm_b", "x": 0.105, "sink": 0.01, "scale": 1.3, "sway": 0.12},
+        {"type": "prop", "art": "oak", "x": 0.48, "sink": 0.012, "scale": 0.95, "sway": 0.14},
+        {"type": "prop", "art": "palm_a", "x": 0.6, "sink": 0.01, "scale": 1.45, "sway": 0.12},
+        {"type": "prop", "art": "maple", "x": 0.82, "sink": 0.012, "scale": 1.0, "sway": 0.14},
+        {"type": "prop", "art": "palm_b", "x": 1.0, "sink": 0.01, "scale": 1.5, "sway": 0.12},
+        {"type": "prop", "art": "oak", "x": 1.24, "sink": 0.012, "scale": 1.0, "sway": 0.14},
+        {"type": "prop", "art": "palm_a", "x": 1.44, "sink": 0.01, "scale": 1.4, "sway": 0.12}
+      ]
+    },
+    {
+      "id": "path",
+      "depth": 0.82,
+      "period": 1.7,
+      "items": [{"type": "ridge", "shape": "flat", "base": 0.218, "height": 0, "ink": "ROAD", "fill": "ROOF"}]
+    },
+    {
+      "id": "verge",
+      "depth": 1.0,
+      "period": 1.6,
+      "items": [
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "meadow", "grass_b", "grass_a"],
+          "count": 50,
+          "seed": 17,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.75,
+          "maxScale": 1.1,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "PINE", "LEAF_1", "LEAF_3"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.152, "height": 0.007, "ink": "HILL_4", "fill": "HILL_4", "waves": 3, "seed": 17},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "meadow", "grass_b", "grass_a"],
+          "count": 44,
+          "seed": 24,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.85,
+          "maxScale": 1.2000000000000002,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "PINE", "LEAF_1", "LEAF_3"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.106, "height": 0.009, "ink": "HILL_4", "fill": "GROUND", "waves": 2, "seed": 18},
+        {
+          "type": "scatter",
+          "art": ["shrub_a", "meadow", "grass_b", "grass_a"],
+          "count": 36,
+          "seed": 31,
+          "to": 1.6,
+          "sink": 0.008,
+          "minScale": 0.95,
+          "maxScale": 1.3,
+          "sway": 0.22,
+          "inks": ["LEAF_1", "PINE", "LEAF_1", "LEAF_3"],
+          "behind": true
+        },
+        {"type": "ridge", "shape": "hills", "base": 0.05399999999999999, "height": 0.008, "ink": "GROUND", "fill": "GROUND", "waves": 2, "seed": 19}
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "boats",
+      "name": "River boats",
+      "behavior": "boat",
+      "layer": "yamuna",
+      "art": ["river_boat"],
+      "y": 0.334,
+      "spread": 0.018,
+      "scale": 0.78,
+      "pace": 0.0065,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 5},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "far_boats",
+      "name": "Far boats",
+      "behavior": "boat",
+      "layer": "yamuna_far",
+      "art": ["river_boat"],
+      "y": 0.376,
+      "spread": 0.006,
+      "scale": 0.4,
+      "pace": -0.004,
+      "seed": 8,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 5},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "camels",
+      "name": "Camels",
+      "behavior": "walker",
+      "layer": "sandbank",
+      "art": ["camel"],
+      "y": 0.258,
+      "oneWay": true,
+      "spread": 0.006,
+      "scale": 0.7,
+      "pace": 0.012,
+      "seed": 4,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 2, "min": 1, "max": 6},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "visitors",
+      "name": "Visitors",
+      "behavior": "walker",
+      "layer": "path",
+      "art": ["walker_sari", "walker_a", "walker_sari", "walker_c", "walker_sari"],
+      "y": 0.176,
+      "inks": ["ACCENT_1", "WALL", "ACCENT_3", "ACCENT_2", "LEAF_3"],
+      "spread": 0.024,
+      "pace": 0.015,
+      "seed": 6,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 5, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.7, "max": 1.4}
+      ]
+    },
+    {
+      "id": "birds",
+      "name": "Parakeets",
+      "behavior": "flock",
+      "layer": "monument",
+      "art": ["bird"],
+      "y": 0.76,
+      "inks": ["LEAF_1"],
+      "spread": 0.05,
+      "scale": 0.42,
+      "pace": 0.035,
+      "seed": 5,
+      "controls": [
+        {"id": "visible", "kind": "toggle", "label": "Show", "default": 1},
+        {"id": "speed", "kind": "slider", "label": "Speed", "default": 1, "min": 0, "max": 3},
+        {"id": "amount", "kind": "count", "label": "How many", "default": 7, "min": 1, "max": 14},
+        {"id": "size", "kind": "slider", "label": "Size", "default": 1, "min": 0.6, "max": 1.6}
+      ]
+    }
+  ]
+}
