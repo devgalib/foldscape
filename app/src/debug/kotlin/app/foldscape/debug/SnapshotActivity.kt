@@ -59,7 +59,8 @@ class SnapshotActivity : Activity() {
 
     private fun write(request: Intent) {
         val graph = (application as StageGraph.Provider).stageGraph
-        val name = request.getStringExtra("name") ?: "snapshot"
+        // Only the last part, so that no name leads out of the folder.
+        val name = File(request.getStringExtra("name") ?: "snapshot").name
         val started = System.nanoTime()
         val bitmap =
             ThemeSnapshots(applicationContext, graph.themes).render(
